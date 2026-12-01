@@ -1071,6 +1071,13 @@ async function init() {
         carpetaSeed: 'galleteria-fina',
         archivos: { ebook: 'Galleteria_Fina_Endulcora.pdf', anexo: 'Anexo1_Galleteria_Fina.xlsx', app: 'Anexo2_App_Galleteria_Fina.html' },
       },
+      // 1 dic 2026: Coctelería de Barrio (taller del Chef Alex Tavira).
+      {
+        tituloBase: 'Coctelería de Barrio',
+        categoria: 'ebook',
+        carpetaSeed: 'cocteleria-de-barrio',
+        archivos: { ebook: 'Cocteleria_de_Barrio_Endulcora.pdf', anexo: 'Anexo1_Cocteleria_de_Barrio.xlsx', app: 'Anexo2_App_Cocteleria_de_Barrio.html' },
+      },
     ];
     for (const familia of FAMILIAS_A_DESGLOSAR) {
       const flag = `_migDesglose_${slugify(familia.tituloBase)}`;
@@ -1114,6 +1121,13 @@ async function init() {
       data._migApartadoEbooks26Nov = true;
       changed = true;
     }
+    if (!data._migApartadoCocteleriaBarrio) {
+      (data.products || []).forEach((p) => {
+        if (p.categoria === 'ebook' && !p.esPaquete && p.titulo === 'Coctelería de Barrio') p.apartado = 'mexicana';
+      });
+      data._migApartadoCocteleriaBarrio = true;
+      changed = true;
+    }
     // Portadas con fotografia real del platillo/bebida, para reemplazar la
     // caratula generica (autogenerada de la primera pagina del PDF) cuando
     // el cliente manda fotos profesionales. Corre una sola vez por producto
@@ -1121,6 +1135,7 @@ async function init() {
     const PORTADAS_REALES = [
       { slug: 'panques-y-pound-cakes-gourmet', carpetaSeed: 'panques-pound-cakes-gourmet', archivo: 'Portada_Foto.jpeg' },
       { slug: 'cocteleria-mexicana', carpetaSeed: 'cocteleria-mexicana', archivo: 'Portada_Foto.jpeg' },
+      { slug: 'cocteleria-de-barrio', carpetaSeed: 'cocteleria-de-barrio', archivo: 'Portada_Foto.jpg' },
       { slug: 'dulces-mexicanos-tradicionales', carpetaSeed: 'dulces-mexicanos-tradicionales', archivo: 'Portada_Foto.jpeg' },
       { slug: 'tacos-de-canasta', carpetaSeed: 'tacos-de-canasta', archivo: 'Portada_Foto.jpeg' },
       { slug: 'palomitas-gourmet-de-autor', carpetaSeed: 'palomitas-gourmet-de-autor', archivo: 'Portada_Foto.jpeg' },
