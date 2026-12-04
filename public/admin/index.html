@@ -1564,7 +1564,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="font-ui text-sm font-700 uppercase tracking-wider text-vino">Confirmar asistencia por WhatsApp</h3>
-            <p class="mt-1 text-xs text-carbon/50">Segundo medio de confirmación, además del correo: da clic y se abre WhatsApp con el mensaje de esa persona ya escrito (Sí/No asistirá + recordatorio del acceso anticipado si todavía no lo compra).</p>
+            <p class="mt-1 text-xs text-carbon/50">Segundo medio de confirmación, además del correo: da clic y se abre WhatsApp con el mensaje de esa persona ya escrito, avisándole el día y la hora de la clase y pidiéndole que confirme su asistencia contestando el mensaje.</p>
           </div>
           <label class="flex shrink-0 items-center gap-2 font-ui text-[11px] font-600 uppercase tracking-wider text-carbon/60">
             <input type="checkbox" id="chkSoloSinConfirmarWa" checked class="h-4 w-4 rounded border-vino/25">
@@ -5643,18 +5643,10 @@ $('claseGratisFiltroFecha').addEventListener('change', () => {
 // WhatsApp a mano: segundo medio de confirmación para cuando el correo no
 // llega (ej. lo escribieron mal al registrarse).
 function mensajeConfirmacionWhatsApp(r){
-  const origen = window.location.origin;
   const nombre = String(r.nombre || '').trim().split(/\s+/)[0] || '';
   const tema = String(CONTENIDO_ACTUAL.clasegratis_titulo || 'la masterclass').replace(/^(masterclass|clase)( gratis)?:?\s*/i, '').trim() || 'la masterclass';
-  const fecha = fechaLegibleCorta(r.fecha);
-  const si = `${origen}/api/asistencia-masterclass?id=${r.id}&token=${r.confirmToken}&va=si`;
-  const no = `${origen}/api/asistencia-masterclass?id=${r.id}&token=${r.confirmToken}&va=no`;
-  let msg = `Hola${nombre ? ' ' + nombre : ''}, ¿nos vemos en la masterclass gratis de ${tema} el ${fecha} a las ${r.horario} h?\n\n✅ Sí voy: ${si}\n❌ No podré: ${no}`;
-  if(r.accesoEstado !== 'pagado'){
-    const acceso = `${origen}/acceso-anticipado?id=${r.id}&token=${r.confirmToken}`;
-    msg += `\n\nTu registro no asegura tu lugar — el acceso anticipado sí: lugar asegurado, recetario, coffee break, grabación y tu primer mes del Club Endulcora de regalo. Apártalo aquí: ${acceso}`;
-  }
-  return msg;
+  const fecha = new Date(`${r.fecha}T00:00:00`).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
+  return `Hola${nombre ? ' ' + nombre : ''}, te confirmamos que la masterclass gratis de ${tema} es el ${fecha} a las ${r.horario} h. Por favor contesta este mensaje para confirmarnos tu asistencia.`;
 }
 function linkWhatsAppRegistro(r){
   const digitos = String(r.whatsapp || '').replace(/\D/g, '').slice(-10);
