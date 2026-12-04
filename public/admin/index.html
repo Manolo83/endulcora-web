@@ -1564,7 +1564,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="font-ui text-sm font-700 uppercase tracking-wider text-vino">Confirmar asistencia por WhatsApp</h3>
-            <p class="mt-1 text-xs text-carbon/50">Segundo medio de confirmación, además del correo: da clic y se abre WhatsApp con el mensaje de esa persona ya escrito (día y hora, link de Sí/No asistirá, y el acceso anticipado si todavía no lo compra), en texto plano apto para WhatsApp — sin emoji ni botones, solo negritas nativas.</p>
+            <p class="mt-1 text-xs text-carbon/50">Segundo medio de confirmación, además del correo. "Copiar mensaje" copia el texto de esa persona (día y hora, link de Sí/No asistirá, y el acceso anticipado si todavía no lo compra) para pegarlo en tu WhatsApp Web ya abierto, sin perder tiempo abriendo pestañas nuevas; "Abrir chat" sí abre una pestaña nueva directo con esa persona.</p>
           </div>
           <label class="flex shrink-0 items-center gap-2 font-ui text-[11px] font-600 uppercase tracking-wider text-carbon/60">
             <input type="checkbox" id="chkSoloSinConfirmarWa" checked class="h-4 w-4 rounded border-vino/25">
@@ -5678,16 +5678,34 @@ function renderListaConfirmarWhatsapp(){
   cont.innerHTML = registros.map(r => {
     const link = linkWhatsAppRegistro(r);
     const estado = r.asistencia === 'si' ? '<span class="text-verde font-600">Ya dijo que sí</span>' : r.asistencia === 'no' ? '<span class="text-carbon/50">Ya dijo que no</span>' : '<span class="text-carbon/30">Sin responder</span>';
-    return `<div class="flex flex-wrap items-center justify-between gap-3 py-3">
+    return `<div class="flex flex-wrap items-center justify-between gap-3 py-3" data-wa-id="${r.id}">
       <div class="min-w-0">
         <p class="truncate text-sm font-600 text-carbon/85">${escapeHtml(r.nombre)}</p>
         <p class="mt-0.5 text-xs text-carbon/50">${escapeHtml(r.horario)} h · ${escapeHtml(r.whatsapp || 'sin WhatsApp')} · ${estado}</p>
       </div>
-      ${link
-        ? `<a href="${link}" target="_blank" rel="noopener" class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#25D366] px-4 py-2 font-ui text-[11px] font-700 text-white hover:brightness-95 transition">💬 Mandar WhatsApp</a>`
-        : `<span class="shrink-0 font-ui text-[11px] text-carbon/40">Sin número</span>`}
+      <div class="flex shrink-0 items-center gap-2">
+        <button type="button" class="btnCopiarMsgWa inline-flex items-center gap-1.5 rounded-full border border-vino/25 px-3 py-2 font-ui text-[11px] font-700 text-vino hover:border-vino transition" data-id="${r.id}">📋 Copiar mensaje</button>
+        ${link
+          ? `<a href="${link}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3 py-2 font-ui text-[11px] font-700 text-white hover:brightness-95 transition">💬 Abrir chat</a>`
+          : `<span class="font-ui text-[11px] text-carbon/40">Sin número</span>`}
+      </div>
     </div>`;
   }).join('');
+  cont.querySelectorAll('.btnCopiarMsgWa').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const r = registros.find(x => x.id === Number(btn.dataset.id));
+      if(!r) return;
+      const texto = mensajeConfirmacionWhatsApp(r);
+      try{
+        await navigator.clipboard.writeText(texto);
+        const original = btn.textContent;
+        btn.textContent = '✓ Copiado';
+        setTimeout(() => { btn.textContent = original; }, 2000);
+      }catch(e){
+        toast('No se pudo copiar automáticamente. Selecciona el texto manualmente.');
+      }
+    });
+  });
 }
 $('chkSoloSinConfirmarWa').addEventListener('change', renderListaConfirmarWhatsapp);
 
