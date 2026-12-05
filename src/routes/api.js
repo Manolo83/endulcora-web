@@ -868,18 +868,12 @@ router.get('/asistencia-masterclass', (req, res) => {
 <body style="margin:0;background:#F4ECF4;font-family:Arial,Helvetica,sans-serif;color:#1B0720;"><div style="max-width:480px;margin:40px auto;background:#fff;border-radius:22px;padding:32px 24px;text-align:center;">
 <p style="font-size:11px;letter-spacing:.22em;color:#7A2E7E;font-weight:700;margin:0 0 14px;">ENDULCORA</p>${cuerpo}</div></body></html>`);
   if (!registro) return pagina('Registro no encontrado', '<h1 style="font-size:24px;">No encontramos tu registro</h1><p>Abre el botón del correo que te mandamos.</p>');
-  let va = req.query.va === 'no' ? 'no' : 'si';
-  const conFicha = registro.confirmado && registro.numeroInscrito;
-  // Aforo de 40 por horario: fichas pagadas + quienes dicen "si" sin ficha.
-  if (va === 'si' && !conFicha && registro.asistenciaMc !== 'si') {
-    const { quedan } = acceso.estadoHorario(registro.fecha, registro.horario, { excluirId: registro.id });
-    if (quedan <= 0) va = 'lleno';
-  }
+  const va = req.query.va === 'no' ? 'no' : 'si';
+  // Sin tope de aforo (Manuel, 5 dic 2026): se invita a todos los que
+  // confirman a venir en persona, sin desviar a nadie a "solo en línea" por
+  // llegar a los 40 de la sala.
   store.updateRegistroClaseGratis(registro.id, { asistenciaMc: va, asistenciaMcEn: new Date().toISOString() });
   const esc = (t) => String(t || '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-  if (va === 'lleno') return pagina('Te esperamos en línea', `<div style="font-size:44px;">📺</div><h1 style="font-size:24px;margin:10px 0;">¡Te esperamos en la transmisión en vivo!</h1><p style="color:#4b3f4e;">La sala de las ${esc(registro.horario)} h ya llegó a su aforo de 40 personas, pero no te quedas fuera: toma la masterclass en vivo desde donde estés.</p>
-<a href="/api/masterclass-en-vivo" style="display:block;background:#F5A623;color:#1B0720;padding:16px;border-radius:999px;text-decoration:none;font-weight:800;margin-top:18px;">📺 VER LA TRANSMISIÓN EN VIVO</a>
-<p style="font-size:13px;color:#6b5a6e;margin-top:14px;">Guarda esta página: el botón se activa el día de la clase. También te mandamos el link 1 hora antes.</p>`);
   if (va === 'no') return pagina('¡Gracias!', `<div style="font-size:44px;">💜</div><h1 style="font-size:26px;margin:10px 0;">¡Muchas gracias por avisarnos${registro.nombre ? `, ${esc(String(registro.nombre).split(' ')[0])}` : ''}!</h1><p style="color:#4b3f4e;">Te esperamos en la próxima masterclass.</p>`);
   const ubicacion = contenido.clasegratis_ubicacion || 'Endulcora Nativitas — Av. Antonio Rodríguez 34, Col. San Simón Ticumac, Benito Juárez, CDMX';
   const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Endulcora Nativitas, Av. Antonio Rodríguez 34, San Simón Ticumac, Benito Juárez, CDMX')}`;
