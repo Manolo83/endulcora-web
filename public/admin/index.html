@@ -1560,6 +1560,20 @@
         <div id="claseGratisResumenHorarios" class="mt-4 space-y-2"></div>
       </div>
 
+      <div class="mt-4 rounded-2xl bg-white p-6 ring-1 ring-vino/10">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-ui text-sm font-700 uppercase tracking-wider text-vino">Confirmar asistencia por WhatsApp</h3>
+            <p class="mt-1 text-xs text-carbon/50">Segundo medio de confirmación, además del correo. "Copiar mensaje" copia el texto de esa persona (día y hora, link de Sí/No asistirá, y el acceso anticipado si todavía no lo compra) para pegarlo en tu WhatsApp Web ya abierto, sin perder tiempo abriendo pestañas nuevas; "Abrir chat" sí abre una pestaña nueva directo con esa persona.</p>
+          </div>
+          <label class="flex shrink-0 items-center gap-2 font-ui text-[11px] font-600 uppercase tracking-wider text-carbon/60">
+            <input type="checkbox" id="chkSoloSinConfirmarWa" checked class="h-4 w-4 rounded border-vino/25">
+            Solo quien no ha confirmado
+          </label>
+        </div>
+        <div id="listaConfirmarWhatsapp" class="mt-4 divide-y divide-vino/5"></div>
+      </div>
+
       <p class="mt-4 rounded-xl bg-flama/10 p-3 text-xs leading-relaxed text-vino ring-1 ring-flama/30">Al cierre del día, marca para cada quien qué pasó de verdad (asistió, compró, se hizo miembro). Eso decide la etiqueta con la que queda en la lista de campañas, para poder mandarle a cada segmento el seguimiento que le toca.</p>
 
       <div class="mt-4 flex flex-wrap items-center gap-5 rounded-2xl bg-white p-6 ring-1 ring-vino/10">
@@ -5612,6 +5626,7 @@ async function cargarClaseGratis(){
     pintarFiltroFechaClaseGratis();
     renderContadorClaseGratis();
     renderTablaClaseGratis();
+    renderListaConfirmarWhatsapp();
   }catch(e){
     cont.innerHTML = `<p class="p-5 text-sm text-red-600">${escapeHtml(e.message)}</p>`;
   }
@@ -5620,7 +5635,79 @@ async function cargarClaseGratis(){
 $('claseGratisFiltroFecha').addEventListener('change', () => {
   renderContadorClaseGratis();
   renderTablaClaseGratis();
+  renderListaConfirmarWhatsapp();
 });
+
+// Mismo mensaje y mismos links (Sí/No asistencia + acceso anticipado) que el
+// correo 8 automático (src/correosMasterclass.js), pero para mandar por
+// WhatsApp a mano: segundo medio de confirmación para cuando el correo no
+// llega (ej. lo escribieron mal al registrarse).
+// WhatsApp no soporta botones ni HTML: *texto* es su negrita nativa, y los
+// emoji tipo ✅/❌ no se ven bien en todos los clientes (WhatsApp Business
+// web los mostro como "�"), asi que las etiquetas van en negrita simple.
+function mensajeConfirmacionWhatsApp(r){
+  const origen = window.location.origin;
+  const nombre = String(r.nombre || '').trim().split(/\s+/)[0] || '';
+  const tema = String(CONTENIDO_ACTUAL.clasegratis_titulo || 'la masterclass').replace(/^(masterclass|clase)( gratis)?:?\s*/i, '').trim() || 'la masterclass';
+  const fecha = new Date(`${r.fecha}T00:00:00`).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
+  const si = `${origen}/api/asistencia-masterclass?id=${r.id}&token=${r.confirmToken}&va=si`;
+  const no = `${origen}/api/asistencia-masterclass?id=${r.id}&token=${r.confirmToken}&va=no`;
+  let msg = `Hola${nombre ? ' ' + nombre : ''}, te confirmamos que la masterclass gratis de ${tema} es el ${fecha} a las ${r.horario} h.\n\n*¿Asistirás?*\nSí voy: ${si}\nNo podré: ${no}`;
+  if(r.accesoEstado !== 'pagado'){
+    const acceso = `${origen}/acceso-anticipado?id=${r.id}&token=${r.confirmToken}`;
+    msg += `\n\nTu registro no asegura tu lugar — el acceso anticipado sí: lugar asegurado, recetario, coffee break, grabación y tu primer mes del Club Endulcora de regalo.\nApártalo aquí: ${acceso}`;
+  }
+  return msg;
+}
+function linkWhatsAppRegistro(r){
+  const digitos = String(r.whatsapp || '').replace(/\D/g, '').slice(-10);
+  if(digitos.length !== 10) return '';
+  return `https://wa.me/521${digitos}?text=${encodeURIComponent(mensajeConfirmacionWhatsApp(r))}`;
+}
+
+function renderListaConfirmarWhatsapp(){
+  const cont = $('listaConfirmarWhatsapp');
+  if(!cont) return;
+  const soloSinConfirmar = $('chkSoloSinConfirmarWa').checked;
+  let registros = registrosClaseGratisFiltrados();
+  if(soloSinConfirmar) registros = registros.filter(r => !r.asistencia);
+  if(!registros.length){
+    cont.innerHTML = `<p class="py-5 text-sm text-carbon/50">${soloSinConfirmar ? 'Nadie pendiente de confirmar — ya todos respondieron.' : 'Sin registros para esta fecha.'}</p>`;
+    return;
+  }
+  cont.innerHTML = registros.map(r => {
+    const link = linkWhatsAppRegistro(r);
+    const estado = r.asistencia === 'si' ? '<span class="text-verde font-600">Ya dijo que sí</span>' : r.asistencia === 'no' ? '<span class="text-carbon/50">Ya dijo que no</span>' : '<span class="text-carbon/30">Sin responder</span>';
+    return `<div class="flex flex-wrap items-center justify-between gap-3 py-3" data-wa-id="${r.id}">
+      <div class="min-w-0">
+        <p class="truncate text-sm font-600 text-carbon/85">${escapeHtml(r.nombre)}</p>
+        <p class="mt-0.5 text-xs text-carbon/50">${escapeHtml(r.horario)} h · ${escapeHtml(r.whatsapp || 'sin WhatsApp')} · ${estado}</p>
+      </div>
+      <div class="flex shrink-0 items-center gap-2">
+        <button type="button" class="btnCopiarMsgWa inline-flex items-center gap-1.5 rounded-full border border-vino/25 px-3 py-2 font-ui text-[11px] font-700 text-vino hover:border-vino transition" data-id="${r.id}">📋 Copiar mensaje</button>
+        ${link
+          ? `<a href="${link}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3 py-2 font-ui text-[11px] font-700 text-white hover:brightness-95 transition">💬 Abrir chat</a>`
+          : `<span class="font-ui text-[11px] text-carbon/40">Sin número</span>`}
+      </div>
+    </div>`;
+  }).join('');
+  cont.querySelectorAll('.btnCopiarMsgWa').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const r = registros.find(x => x.id === Number(btn.dataset.id));
+      if(!r) return;
+      const texto = mensajeConfirmacionWhatsApp(r);
+      try{
+        await navigator.clipboard.writeText(texto);
+        const original = btn.textContent;
+        btn.textContent = '✓ Copiado';
+        setTimeout(() => { btn.textContent = original; }, 2000);
+      }catch(e){
+        toast('No se pudo copiar automáticamente. Selecciona el texto manualmente.');
+      }
+    });
+  });
+}
+$('chkSoloSinConfirmarWa').addEventListener('change', renderListaConfirmarWhatsapp);
 
 function renderTablaClaseGratis(){
   const cont = $('listaClaseGratis');

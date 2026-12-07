@@ -1071,12 +1071,30 @@ async function init() {
         carpetaSeed: 'galleteria-fina',
         archivos: { ebook: 'Galleteria_Fina_Endulcora.pdf', anexo: 'Anexo1_Galleteria_Fina.xlsx', app: 'Anexo2_App_Galleteria_Fina.html' },
       },
-      // 1 dic 2026: Coctelería de Barrio (taller del Chef Alex Tavira).
+      // Lote del 7 dic — mismo patron simplificado, sin paquete ni portada.
       {
         tituloBase: 'Coctelería de Barrio',
         categoria: 'ebook',
         carpetaSeed: 'cocteleria-de-barrio',
         archivos: { ebook: 'Cocteleria_de_Barrio_Endulcora.pdf', anexo: 'Anexo1_Cocteleria_de_Barrio.xlsx', app: 'Anexo2_App_Cocteleria_de_Barrio.html' },
+      },
+      {
+        tituloBase: 'Pays y Tartas',
+        categoria: 'ebook',
+        carpetaSeed: 'pays-y-tartas',
+        archivos: { ebook: 'Pays_y_Tartas_Endulcora.pdf', anexo: 'Anexo1_Pays_y_Tartas.xlsx', app: 'Anexo2_App_Pays_y_Tartas.html' },
+      },
+      {
+        tituloBase: 'Cheesecakes Horneados',
+        categoria: 'ebook',
+        carpetaSeed: 'cheesecakes-horneados',
+        archivos: { ebook: 'Cheesecakes_Horneados_Endulcora.pdf', anexo: 'Anexo1_Cheesecakes_Horneados.xlsx', app: 'Anexo2_App_Cheesecakes_Horneados.html' },
+      },
+      {
+        tituloBase: 'Postres Navideños',
+        categoria: 'ebook',
+        carpetaSeed: 'postres-navidenos',
+        archivos: { ebook: 'Postres_Navidenos_Endulcora.pdf', anexo: 'Anexo1_Postres_Navidenos.xlsx', app: 'Anexo2_App_Postres_Navidenos.html' },
       },
     ];
     for (const familia of FAMILIAS_A_DESGLOSAR) {
@@ -1121,11 +1139,17 @@ async function init() {
       data._migApartadoEbooks26Nov = true;
       changed = true;
     }
-    if (!data._migApartadoCocteleriaBarrio) {
+    if (!data._migApartadoEbooks7Dic) {
+      const APARTADO_7_DIC = {
+        'Coctelería de Barrio': 'mexicana',
+        'Pays y Tartas': 'panaderia',
+        'Cheesecakes Horneados': 'panaderia',
+        'Postres Navideños': 'mexicana',
+      };
       (data.products || []).forEach((p) => {
-        if (p.categoria === 'ebook' && !p.esPaquete && p.titulo === 'Coctelería de Barrio') p.apartado = 'mexicana';
+        if (p.categoria === 'ebook' && !p.esPaquete && APARTADO_7_DIC[p.titulo]) p.apartado = APARTADO_7_DIC[p.titulo];
       });
-      data._migApartadoCocteleriaBarrio = true;
+      data._migApartadoEbooks7Dic = true;
       changed = true;
     }
     // Portadas con fotografia real del platillo/bebida, para reemplazar la
