@@ -551,6 +551,41 @@ async function enviarCorreoRecordatorioClaseGratis({ to, nombre, horario, fecha,
   if (error) throw new Error(error.message || 'Resend rechazó el correo.');
 }
 
+// Aviso de que un horario de la clase gratis/masterclass se cancela (no
+// hay plantilla previa para esto — Manuel, 7 dic 2026, cancelo el horario
+// de las 18:00 de Casa de Jengibre por espacio). Ofrece cambiarse a otro
+// horario del mismo dia o avisar por WhatsApp.
+async function enviarCorreoCancelacionHorarioClaseGratis({ to, nombre, horario, fecha, tituloClase, otrosHorarios, numeroWhatsapp }) {
+  const client = resendClient();
+  if (!client) throw new Error('El envío de correos todavía no está configurado.');
+
+  const from = process.env.RESEND_FROM || 'Endulcora <onboarding@resend.dev>';
+  const fechaLegible = fecha
+    ? new Date(`${fecha}T00:00:00`).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')
+    : '';
+  const nombreClase = tituloClase || 'la masterclass';
+  const primerNombre = String(nombre || '').trim().split(/\s+/)[0] || '';
+  const tel = String(numeroWhatsapp || '').replace(/\D/g, '').slice(-10);
+  const whatsappUrl = tel ? `https://wa.me/521${tel}` : '';
+
+  const { error } = await client.emails.send({
+    from,
+    to,
+    subject: `Cambio en tu horario: ${nombreClase} de las ${horario} h ya no se va a llevar a cabo`,
+    html: `
+      <div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1B0720;">
+        <p style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7A2E7E;">Endulcora</p>
+        <h1 style="font-size:20px;color:#4E1454;">Hola${primerNombre ? ` ${escapeHtml(primerNombre)}` : ''}, tenemos un cambio que avisarte</h1>
+        <p style="font-size:14px;line-height:1.6;">Por disponibilidad de espacio, <strong>el horario de las ${escapeHtml(horario)} h${fechaLegible ? ` del ${escapeHtml(fechaLegible)}` : ''} de ${escapeHtml(nombreClase)} ya no se va a llevar a cabo.</strong> Lamentamos mucho el inconveniente.</p>
+        ${otrosHorarios && otrosHorarios.length ? `<p style="font-size:14px;line-height:1.6;">Puedes cambiarte sin costo a otro horario del mismo día: <strong>${otrosHorarios.map((h) => escapeHtml(h)).join(' o ')} h</strong>. Solo contesta este correo o escríbenos por WhatsApp y te movemos.</p>` : '<p style="font-size:14px;line-height:1.6;">Escríbenos por WhatsApp y te ayudamos a reacomodarte en otra fecha u horario.</p>'}
+        ${whatsappUrl ? `<p style="margin-top:20px;"><a href="${whatsappUrl}" style="background:#4E1454;color:#FBF4E9;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:700;font-size:14px;">Escribir por WhatsApp</a></p>` : ''}
+        <p style="margin-top:20px;font-size:13px;line-height:1.6;color:#6b5a6e;">Gracias por tu paciencia y por querer tomar la clase con nosotros.</p>
+      </div>
+    `,
+  });
+  if (error) throw new Error(error.message || 'Resend rechazó el correo.');
+}
+
 // ---- Plantilla de los correos del plan de ventas ----
 // Todos terminan con el mismo pie (WhatsApp y Comunidad de avisos) y pueden
 // llevar arriba el arte cuadrado de la masterclass o del taller.
@@ -1503,6 +1538,7 @@ module.exports = {
   enviarCorreoConfirmacionClaseGratis,
   enviarCorreoConfirmarClaseGratis,
   enviarCorreoRecordatorioClaseGratis,
+  enviarCorreoCancelacionHorarioClaseGratis,
   linkAgregarCalendario,
   enviarCorreoRevistaMensual,
   enviarCorreoCampana,
