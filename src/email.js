@@ -1506,7 +1506,72 @@ async function enviarCorreoMembresiaSuspendida({ to, nombre, siteUrl, precio, nu
   if (error) throw new Error(error.message || 'Resend rechazó el correo.');
 }
 
+// ---- Promo expres de 24 h (src/eligeEbooks.js) ----
+// A quien empezo a pagar eBooks y no termino: sus mismos eBooks con precio
+// expres y un link personal que vence en 24 h.
+function htmlCorreoExpressEbooks({ nombre, siteUrl, link, elegidos = [], normal, express, tamano, hasta, unsubscribeUrl }) {
+  const $ = (n) => `$${Number(n).toLocaleString('es-MX', { maximumFractionDigits: 2 })}`;
+  const hola = nombre ? `Hola, ${escapeHtml(String(nombre).split(' ')[0])}:` : 'Hola:';
+  const n = elegidos.length;
+  const calc = (p) => Math.floor(n / tamano) * p.precioPaquete + (n % tamano) * p.precioUno;
+  const antes = calc(normal);
+  const ahora = calc(express);
+  const fin = new Date(hasta);
+  const finTexto = `${fin.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Mexico_City' })} a las ${fin.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Mexico_City' })}`;
+  const urlImg = (e) => (e.imagen ? (/^https?:\/\//.test(e.imagen) ? e.imagen : `${siteUrl}${e.imagen}`) : '');
+  const lista = elegidos.map((e) => {
+    const img = urlImg(e);
+    return `<tr><td width="56" valign="middle" style="padding:6px 0;">${img ? `<img src="${escapeHtml(img)}" alt="" width="48" style="display:block;width:48px;height:auto;border-radius:6px;border:0;">` : '<div style="width:48px;height:64px;border-radius:6px;background:#4E1454;"></div>'}</td>
+      <td valign="middle" style="padding:6px 0 6px 8px;font-size:14px;font-weight:700;color:#4E1454;">${escapeHtml(e.titulo)}</td></tr>`;
+  }).join('');
+  const faltan = n % tamano ? tamano - (n % tamano) : 0;
+  const boton = (href, texto) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:4px 0 18px;"><a href="${escapeHtml(href)}" style="display:inline-block;background:#F5A623;color:#1B0720;font-weight:800;font-size:15px;text-decoration:none;padding:15px 30px;border-radius:999px;">${texto}</a></td></tr></table>`;
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Promo exprés 24 horas</title></head>
+<body style="margin:0;padding:0;background:#FBF4E9;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Tus eBooks siguen apartados y por 24 horas te cuestan menos.&#847;&zwnj;&nbsp;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FBF4E9;"><tr><td align="center" style="padding:20px 10px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;font-family:Arial,sans-serif;color:#1B0720;">
+  <tr><td style="background:#4E1454;padding:30px 24px;text-align:center;">
+    <div style="display:inline-block;background:#C8312B;color:#fff;font-size:10px;font-weight:700;letter-spacing:.16em;padding:4px 12px;border-radius:999px;">PROMO EXPRÉS · 24 HORAS</div>
+    <div style="font-size:32px;line-height:1.05;font-weight:800;color:#FBF4E9;margin-top:12px;">Tus eBooks te esperan… y ahora cuestan menos</div>
+    <div style="font-size:15px;color:#e9dcea;margin-top:10px;">Solo para ti y solo por 24 horas.</div>
+  </td></tr>
+  <tr><td style="padding:24px 22px 6px;font-size:15px;line-height:1.6;">
+    <p style="margin:0 0 12px;">${hola}</p>
+    <p style="margin:0 0 14px;">Vimos que elegiste ${n === 1 ? 'este eBook' : 'estos eBooks'} y el pago se quedó a medias. Te los guardamos, y para que no se te escapen te damos un precio exprés que vence en 24 horas:</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FBF4E9;border-radius:14px;"><tr><td style="padding:10px 14px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${lista}</table>
+      <div style="border-top:1px solid #eadfe9;margin-top:6px;padding-top:8px;font-size:15px;">${antes > ahora ? `<span style="color:#8a7d8d;text-decoration:line-through;">${$(antes)}</span> &nbsp;` : ''}<b style="font-size:20px;color:#C8312B;">${$(ahora)}</b></div>
+    </td></tr></table>
+    <div style="height:16px;"></div>
+    ${boton(link, 'Terminar mi compra con precio exprés →')}
+    <div style="border:2px solid #F5A623;background:#fff8ea;border-radius:14px;padding:12px 14px;font-size:14px;margin:0 0 16px;">🔥 Con este link: cada eBook a <b>${$(express.precioUno)}</b> y <b>${tamano} por ${$(express.precioPaquete)}</b>${faltan ? `. Agrega ${faltan === 1 ? '1 eBook más' : `${faltan} eBooks más`} y aprovecha el paquete` : ''}. Cada eBook trae más de 50 recetas y el modelo de negocio para venderlas.</div>
+    <div style="background:#1B0720;color:#FBF4E9;border-radius:14px;padding:12px 14px;text-align:center;font-size:14px;margin:0 0 16px;">⏰ El precio exprés vence el <b>${escapeHtml(finTexto)}</b>, hora de CDMX. Después regresa a ${$(normal.precioUno)} c/u o ${tamano} por ${$(normal.precioPaquete)}.</div>
+    <p style="margin:0 0 16px;font-size:13px;color:#6b5e6e;">Pagas con tarjeta, OXXO o transferencia y te llegan al momento a tu correo, en PDF para siempre.</p>
+  </td></tr>
+  <tr><td style="padding:6px 24px 26px;text-align:center;font-size:11px;line-height:1.55;color:#8a7d8d;">
+    Recibiste este correo porque empezaste una compra en endulcora.com.<br><a href="${unsubscribeUrl}" style="color:#8a7d8d;">Dejar de recibir estos correos</a>
+  </td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+async function enviarCorreoExpressEbooks({ to, ...datos }) {
+  const client = resendClient();
+  if (!client) throw new Error('El envío de correos todavía no está configurado.');
+  const from = process.env.RESEND_FROM || 'Endulcora <onboarding@resend.dev>';
+  const { error } = await client.emails.send({
+    from,
+    to,
+    subject: '⏰ Promo exprés 24 h: tus eBooks te esperan a menor precio',
+    html: htmlCorreoExpressEbooks(datos),
+    headers: { 'List-Unsubscribe': `<${datos.unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+  });
+  if (error) throw new Error(error.message || 'Resend rechazó el correo.');
+}
+
 module.exports = {
+  htmlCorreoExpressEbooks,
+  enviarCorreoExpressEbooks,
   enviarCorreoMembresiaSuspendida,
   bloqueMembresiaTaller,
   enviarCorreoRecetarioAcceso,

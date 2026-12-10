@@ -144,6 +144,16 @@ body { background: #FBF4E9; }
   <h1 id="h1Categoria" class="font-display text-3xl text-vino sm:text-4xl">Tienda</h1>
   <p id="descripcionCategoria" class="mt-2 max-w-xl text-[15px] leading-relaxed text-carbon/70">Manuales, hojas de costeo y recetarios listos para usar.</p>
 
+  <!-- Paquete de eBooks (ver /elige-tus-ebooks): solo en /ebooks y sus apartados -->
+  <a id="bannerPaquete" href="/elige-tus-ebooks" class="mt-6 hidden flex-wrap items-center justify-between gap-4 rounded-3xl bg-vino p-6 text-crema shadow-lg transition hover:-translate-y-0.5">
+    <span class="min-w-0">
+      <span class="block font-ui text-[11px] font-700 uppercase tracking-[.22em] text-[#F5A623]">Arma tu paquete</span>
+      <span class="mt-1 block font-display text-2xl leading-tight">1 eBook $150 · 5 eBooks por $500</span>
+      <span class="mt-1 block text-[13px] text-crema/80">Cada uno con más de 50 recetas y un modelo de negocio para venderlas.</span>
+    </span>
+    <span class="rounded-full bg-[#F5A623] px-6 py-3 font-ui text-[12px] font-700 uppercase tracking-wider text-[#1B0720]">Elegir mis 5</span>
+  </a>
+
   <!-- Mosaico de apartados: solo se ve al entrar a /ebooks, en vez del catalogo completo de un jalón -->
   <div id="mosaicoApartados" class="mt-8 hidden grid-cols-1 gap-5 sm:grid-cols-2"></div>
 
@@ -248,6 +258,11 @@ function pintarMetaYEncabezado(){
   document.getElementById('ogDescripcion').setAttribute('content', info.desc);
   document.getElementById('h1Categoria').textContent = info.titulo;
   document.getElementById('descripcionCategoria').textContent = info.desc;
+  if(info.filtro === 'ebook'){
+    const b = document.getElementById('bannerPaquete');
+    b.classList.remove('hidden');
+    b.classList.add('flex');
+  }
 }
 
 function pintarMosaicoYSubnav(){
