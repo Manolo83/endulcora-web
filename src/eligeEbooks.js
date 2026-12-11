@@ -24,6 +24,8 @@ function config(c = store.getContent()) {
     precioUno: numero(c.elige_precio_uno, 150),
     precioPaquete: numero(c.elige_precio_paquete, 500),
     tamano: Math.max(2, Math.round(numero(c.elige_tamano_paquete, 5))),
+    // Todos los eBooks juntos (Manuel, 11 dic 2026: $3,500).
+    precioTodos: numero(c.elige_precio_todos, 3500),
     express: {
       activo: c.elige_express_activo !== 'false',
       precioUno: numero(c.elige_express_precio_uno, 120),
@@ -39,16 +41,28 @@ function ebooks() {
   return promoBuenFin.ebooksPromo();
 }
 
+function esTodos(cantidad, precios) {
+  return !!(precios.precioTodos && precios.totalCatalogo && cantidad >= precios.totalCatalogo);
+}
+
 function calcular(cantidad, precios) {
   const { precioUno, precioPaquete, tamano } = precios;
   const paquetes = Math.floor(cantidad / tamano);
   const sueltos = cantidad % tamano;
-  return { paquetes, sueltos, total: paquetes * precioPaquete + sueltos * precioUno };
+  const normal = paquetes * precioPaquete + sueltos * precioUno;
+  if (esTodos(cantidad, precios) && precios.precioTodos < normal) return { paquetes, sueltos, total: precios.precioTodos, todos: true };
+  return { paquetes, sueltos, total: normal };
 }
 
 // Precio de cada eBook del pedido; la suma da exactamente el total.
 function repartir(cantidad, precios) {
-  const { paquetes, total } = calcular(cantidad, precios);
+  const { paquetes, total, todos } = calcular(cantidad, precios);
+  if (todos) {
+    const cada = Math.round((total / cantidad) * 100) / 100;
+    const l = Array.from({ length: cantidad }, () => cada);
+    l[0] = Math.round((l[0] + total - cada * cantidad) * 100) / 100;
+    return l;
+  }
   const enPaquete = paquetes * precios.tamano;
   const porLibro = Math.round((precios.precioPaquete / precios.tamano) * 100) / 100;
   const lista = [];
@@ -73,12 +87,13 @@ function pedidoExpress(codigo, ahora = new Date()) {
 }
 
 function preciosPara(codigoExpress, c = config()) {
-  const base = { precioUno: c.precioUno, precioPaquete: c.precioPaquete, tamano: c.tamano };
+  const todos = { precioTodos: c.precioTodos, totalCatalogo: ebooks().length };
+  const base = { precioUno: c.precioUno, precioPaquete: c.precioPaquete, tamano: c.tamano, ...todos };
   if (!codigoExpress) return { precios: base, express: null };
   const r = pedidoExpress(codigoExpress);
   if (!r || r.vencido) return { precios: base, express: r ? { vencido: true } : null };
   return {
-    precios: { precioUno: c.express.precioUno, precioPaquete: c.express.precioPaquete, tamano: c.tamano },
+    precios: { precioUno: c.express.precioUno, precioPaquete: c.express.precioPaquete, tamano: c.tamano, ...todos },
     express: { vencido: false, hasta: r.order.expressHasta, codigo: codigoExpress },
   };
 }

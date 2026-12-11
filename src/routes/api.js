@@ -864,6 +864,7 @@ router.get('/elige-ebooks', (req, res) => {
     precioUno: precios.precioUno,
     precioPaquete: precios.precioPaquete,
     tamano: precios.tamano,
+    precioTodos: precios.precioTodos,
     normal: { precioUno: c.precioUno, precioPaquete: c.precioPaquete },
     express: express ? { vencido: !!express.vencido, hasta: express.hasta || null } : null,
     whatsapp: contenido.whatsapp_numero || '',
