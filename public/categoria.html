@@ -89,7 +89,7 @@ body { background: #FBF4E9; }
 <script src="/app-shell.js"></script>
 <script src="/vida.js" defer></script>
 </head>
-<body class="font-cuerpo text-carbon antialiased">
+<body class="font-cuerpo text-carbon antialiased" data-cinta="no">
 
 <header class="sticky top-0 z-50 bg-crema/95 backdrop-blur border-b border-vino/10">
   <div class="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-5 lg:px-8">
@@ -148,7 +148,7 @@ body { background: #FBF4E9; }
   <a id="bannerPaquete" href="/elige-tus-ebooks" class="mt-6 hidden flex-wrap items-center justify-between gap-4 rounded-3xl bg-vino p-6 text-crema shadow-lg transition hover:-translate-y-0.5">
     <span class="min-w-0">
       <span class="block font-ui text-[11px] font-700 uppercase tracking-[.22em] text-[#F5A623]">Arma tu paquete</span>
-      <span class="mt-1 block font-display text-2xl leading-tight">1 eBook $150 · 5 eBooks por $500</span>
+      <span class="mt-1 block font-display text-2xl leading-tight">1 eBook $150 · 5 eBooks por $500<span id="bannerTodos" class="hidden"> · <span class="text-[#F5A623]">Todos por $<span id="bannerTodosPrecio">3,500</span></span></span></span>
       <span class="mt-1 block text-[13px] text-crema/80">Cada uno con más de 50 recetas y un modelo de negocio para venderlas.</span>
     </span>
     <span class="rounded-full bg-[#F5A623] px-6 py-3 font-ui text-[12px] font-700 uppercase tracking-wider text-[#1B0720]">Elegir mis 5</span>
@@ -262,6 +262,11 @@ function pintarMetaYEncabezado(){
     const b = document.getElementById('bannerPaquete');
     b.classList.remove('hidden');
     b.classList.add('flex');
+    fetch('/api/elige-ebooks').then(r => r.json()).then(d => {
+      if(!d.precioTodos) return;
+      document.getElementById('bannerTodosPrecio').textContent = Number(d.precioTodos).toLocaleString('es-MX');
+      document.getElementById('bannerTodos').classList.remove('hidden');
+    }).catch(() => {});
   }
 }
 
@@ -277,12 +282,26 @@ function pintarMosaicoYSubnav(){
     mosaico.innerHTML = !APARTADOS_EBOOKS.length
       ? '<p class="text-sm text-carbon/50 sm:col-span-2">Todavía no hay apartados configurados.</p>'
       : APARTADOS_EBOOKS.map((a, i) => `
-      <a href="/ebooks-${a.slug}" class="tarjeta-viva group relative flex min-h-[170px] items-end overflow-hidden rounded-3xl p-7 text-crema shadow-[0_2px_0_rgba(78,20,84,.08)]" style="background:${DEGRADADOS_MOSAICO[i % DEGRADADOS_MOSAICO.length]};">
-        <div class="relative">
-          <h2 class="font-display text-2xl leading-tight">${escapeHtml(a.nombre)}</h2>
-          ${a.desc ? `<p class="mt-2 text-[13px] text-crema/85">${escapeHtml(a.desc)}</p>` : ''}
+      <a href="/ebooks-${a.slug}" data-apartado="${escapeHtml(a.slug)}" class="tarjeta-viva group relative flex min-h-[210px] items-end overflow-hidden rounded-3xl p-7 text-crema shadow-lg" style="background:${DEGRADADOS_MOSAICO[i % DEGRADADOS_MOSAICO.length]};">
+        <div class="fotos absolute inset-0 grid grid-cols-3"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#1B0720]/95 via-[#1B0720]/55 to-[#1B0720]/10"></div>
+        <div class="relative w-full">
+          <span class="cuantos hidden rounded-full bg-[#F5A623] px-3 py-1 font-ui text-[10px] font-700 uppercase tracking-wider text-[#1B0720]"></span>
+          <h2 class="mt-2 font-display text-2xl leading-tight">${escapeHtml(a.nombre)}</h2>
+          ${a.desc ? `<p class="mt-1 text-[13px] text-crema/85">${escapeHtml(a.desc)}</p>` : ''}
+          <span class="mt-3 inline-block font-ui text-[11px] font-700 uppercase tracking-wider text-[#F5A623]">Ver eBooks →</span>
         </div>
       </a>`).join('');
+    // Fotos reales de cada apartado y conteo (de la misma lista de Elige tus eBooks).
+    fetch('/api/elige-ebooks').then(r => r.json()).then(d => {
+      mosaico.querySelectorAll('a[data-apartado]').forEach(el => {
+        const lista = (d.ebooks || []).filter(e => e.apartado === el.dataset.apartado);
+        const fotos = lista.filter(e => e.imagen).slice(0, 3);
+        el.querySelector('.fotos').innerHTML = fotos.map(e => `<img src="${escapeHtml(e.imagen)}" alt="" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">`).join('');
+        el.querySelector('.fotos').style.gridTemplateColumns = `repeat(${Math.max(1, fotos.length)},1fr)`;
+        if(lista.length){ const c = el.querySelector('.cuantos'); c.textContent = `${lista.length} eBooks`; c.classList.remove('hidden'); c.classList.add('inline-block'); }
+      });
+    }).catch(() => {});
   }
 
   // Subnav de apartados (solo en las paginas /ebooks-<apartado>): para

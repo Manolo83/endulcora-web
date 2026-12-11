@@ -73,8 +73,8 @@ body { overflow-x: hidden; }
 .app-aviso-flotante { position:fixed; left:50%; bottom:1rem; z-index:90; transform:translateX(-50%); width:min(420px,calc(100% - 2rem)); display:flex; align-items:center; gap:.8rem; background:#1B0720; color:#FBF4E9; border-radius:1.25rem; padding:.85rem 1rem; box-shadow:0 20px 50px -15px rgba(0,0,0,.6); font-family:Poppins,sans-serif; font-size:.85rem; animation: appSube .5s cubic-bezier(.2,.8,.2,1) both; }
 .app-aviso-flotante button { flex-shrink:0; border-radius:999px; background:#F5A623; color:#1B0720; font-weight:700; padding:.55rem .9rem; font-size:.75rem; text-transform:uppercase; letter-spacing:.06em; }
 @media (max-width:639px){
-  header#top img[src="/logo-endulcora.png"] { height:2.4rem !important; }
-  header#top a[aria-label="Levent"], header#top .h-9.w-px { display:none !important; }
-  header#top .gap-6 { gap:.5rem !important; }
-  header#top button.h-11 { width:2.5rem !important; height:2.5rem !important; }
+  header:is(#top,.sticky) img[src="/logo-endulcora.png"] { height:2.4rem !important; }
+  header:is(#top,.sticky) a[aria-label="Levent"], header:is(#top,.sticky) .h-9.w-px { display:none !important; }
+  header:is(#top,.sticky) .gap-6 { gap:.5rem !important; }
+  header:is(#top,.sticky) button.h-11 { width:2.5rem !important; height:2.5rem !important; }
 }
