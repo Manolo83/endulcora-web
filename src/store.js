@@ -1134,6 +1134,14 @@ async function init() {
       data[flag] = true;
       changed = true;
     }
+    // Roles Gourmet estaba sin apartado (dic 2026): va en Panaderia y Reposteria.
+    if (!data._migApartadoRoles) {
+      (data.products || []).forEach((p) => {
+        if (p.categoria === 'ebook' && !p.esPaquete && !p.apartado && p.slug === 'roles-gourmet') p.apartado = 'panaderia';
+      });
+      data._migApartadoRoles = true;
+      changed = true;
+    }
     // Los eBooks de otono (nov 2026) van en Panaderia y Reposteria.
     if (!data._migApartadoEbooksOtono) {
       (data.products || []).forEach((p) => {
