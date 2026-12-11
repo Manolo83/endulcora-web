@@ -204,6 +204,16 @@ app.get(/^\/(blog|galeria|comunidad)(\.html|\/.*)?$/, (req, res) => res.redirect
 // (se genera una vez y se guarda en uploads/_mini). Las portadas de eBooks
 // pesaban ~3 MB y la sala en vivo bajaba casi 40 MB en el celular.
 app.get('/uploads/:archivo', require('./src/miniaturas')(UPLOAD_DIR));
+// Los archivos de pago (eBooks, anexos, paquetes, recetarios) no se sirven
+// por /uploads: solo por la descarga del pedido o la membresia.
+app.use('/uploads', (req, res, next) => {
+  const nombre = path.basename(decodeURIComponent(req.path || ''));
+  if (!/\.(jpe?g|png|webp|gif|svg|avif|mp4|webm|mov)$/i.test(nombre)) {
+    const dePago = store.getProducts().some((p) => p.archivo && path.basename(String(p.archivo)) === nombre);
+    if (dePago) return res.status(404).send('No encontrado.');
+  }
+  next();
+});
 app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '30d' }));
 // El contenido de /api cambia en cualquier momento desde /admin (precios,
 // productos, disponibilidad...), asi que nunca debe quedar en cache de
