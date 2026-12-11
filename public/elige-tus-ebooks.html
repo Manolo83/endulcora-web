@@ -181,7 +181,7 @@ src="https://www.facebook.com/tr?id=1302735011542499&ev=PageView&noscript=1"
       <div class="min-w-0">
         <p class="font-ui text-[10px] font-700 uppercase tracking-[.2em] text-flama">Para quien lo quiere todo</p>
         <p class="mt-1 font-display text-xl leading-tight">Los <span id="todoCuantos">0</span> eBooks por $<span id="todoPrecio">0</span></p>
-        <p class="text-[12px] text-crema/70">Antes $<span id="todoAntes">0</span> · ahorras $<span id="todoAhorro">0</span></p>
+        <p class="text-[12px] text-crema/70">Antes $<span id="todoAntes">0</span> · ahorras $<span id="todoAhorro">0</span> · <strong class="text-flama">$<span id="todoCada">0</span> cada uno</strong></p>
       </div>
       <button type="button" id="btnTodo" class="boton-vivo rounded-full bg-flama px-6 py-3 font-ui text-[12px] font-700 uppercase tracking-wider text-carbon">Los quiero todos</button>
     </div>
@@ -319,7 +319,7 @@ function leerSeleccion(){ try{ return JSON.parse(sessionStorage.getItem(CLAVE_GU
 
 // Regla literal de la promo: cada 5 cuestan el paquete, los sueltos el
 // precio unitario. El servidor vuelve a calcularlo al pagar.
-function totalPara(n){ const t = PROMO.tamano; return Math.floor(n / t) * PROMO.precioPaquete + (n % t) * PROMO.precioUno; }
+function totalPara(n){ const t = PROMO.tamano; const x = Math.floor(n / t) * PROMO.precioPaquete + (n % t) * PROMO.precioUno; return (PROMO.precioTodos && n >= PROMO.ebooks.length && PROMO.precioTodos < x) ? PROMO.precioTodos : x; }
 function normalTotal(n){ const t = PROMO.tamano; return Math.floor(n / t) * PROMO.normal.precioPaquete + (n % t) * PROMO.normal.precioUno; }
 // Referencia del ahorro: sin paquete (cada uno al precio unitario normal).
 function normalPara(ids){ return ids.length * PROMO.normal.precioUno; }
@@ -415,6 +415,7 @@ function pintarTodo(){
   document.getElementById('todoPrecio').textContent = pesos(totalPara(n));
   document.getElementById('todoAntes').textContent = pesos(normalPara(ids));
   document.getElementById('todoAhorro').textContent = pesos(normalPara(ids) - totalPara(n));
+  document.getElementById('todoCada').textContent = pesos(Math.round(totalPara(n) / n));
   bloque.classList.remove('hidden');
   bloque.classList.add('flex');
 }
