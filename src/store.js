@@ -1092,6 +1092,12 @@ async function init() {
         archivos: { ebook: 'Cocteleria_de_Barrio_Endulcora.pdf', anexo: 'Anexo1_Cocteleria_de_Barrio.xlsx', app: 'Anexo2_App_Cocteleria_de_Barrio.html' },
       },
       {
+        tituloBase: 'Crepas',
+        categoria: 'ebook',
+        carpetaSeed: 'crepas',
+        archivos: { ebook: 'Crepas_Endulcora.pdf', anexo: 'Anexo1_Crepas.xlsx', app: 'Anexo2_App_Crepas.html' },
+      },
+      {
         tituloBase: 'Pays y Tartas',
         categoria: 'ebook',
         carpetaSeed: 'pays-y-tartas',
@@ -1163,6 +1169,13 @@ async function init() {
         if (p.categoria === 'ebook' && !p.esPaquete && APARTADO_7_DIC[p.titulo]) p.apartado = APARTADO_7_DIC[p.titulo];
       });
       data._migApartadoEbooks7Dic = true;
+      changed = true;
+    }
+    if (!data._migApartadoCrepas) {
+      (data.products || []).forEach((p) => {
+        if (p.categoria === 'ebook' && !p.esPaquete && p.titulo === 'Crepas') p.apartado = 'internacional';
+      });
+      data._migApartadoCrepas = true;
       changed = true;
     }
     // Portadas con fotografia real del platillo/bebida, para reemplazar la
