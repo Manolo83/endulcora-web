@@ -312,12 +312,31 @@ async function leerCalendarioFisico() {
 // Descarta fechas ya pasadas antes de importar — la pestaña del año trae
 // tambien los meses que ya se dieron, y no tiene caso llenar el calendario
 // con talleres viejos cada vez que corre el barrido de 30 minutos.
+// Calendario oficial que se carga desde el repo (config/calendario-extra.json)
+// para meses que aun no estan en la pestaña del año en curso — por ejemplo
+// enero del año siguiente, que se vende desde diciembre. Se importa igual que
+// el calendario fisico: lo que ya existe se salta, nunca se borra nada.
+function filasCalendarioExtra() {
+  try {
+    const datos = require('../config/calendario-extra.json');
+    return Array.isArray(datos.filas) ? datos.filas : [];
+  } catch (e) {
+    return [];
+  }
+}
+
 async function sincronizarCalendarioFisico() {
+  const hoyISO = new Date().toISOString().slice(0, 10);
+  const contenidoExtra = store.getContent();
+  const extra = store.importarSesionesTaller(filasCalendarioExtra().filter((f) => f.fecha >= hoyISO), {
+    precioTotal: contenidoExtra.taller_precio_default,
+    anticipo: contenidoExtra.taller_anticipo_default,
+    cupoMaximo: contenidoExtra.taller_cupo_default,
+  });
   if (!googleSheets.configurado()) {
-    return { creadas: 0, saltadas: 0, errores: [], avisos: [`Google Sheets no esta configurado: ${googleSheets.faltantes().join(', ')}.`] };
+    return { creadas: extra.creadas.length, saltadas: extra.saltadas.length, errores: extra.errores, avisos: [`Google Sheets no esta configurado: ${googleSheets.faltantes().join(', ')}.`] };
   }
   const { filas, avisos } = await leerCalendarioFisico();
-  const hoyISO = new Date().toISOString().slice(0, 10);
   const filasFuturas = filas.filter((f) => f.fecha >= hoyISO);
   const contenido = store.getContent();
   const resultado = store.importarSesionesTaller(filasFuturas, {
@@ -326,9 +345,9 @@ async function sincronizarCalendarioFisico() {
     cupoMaximo: contenido.taller_cupo_default,
   });
   return {
-    creadas: resultado.creadas.length,
-    saltadas: resultado.saltadas.length,
-    errores: resultado.errores,
+    creadas: resultado.creadas.length + extra.creadas.length,
+    saltadas: resultado.saltadas.length + extra.saltadas.length,
+    errores: [...extra.errores, ...resultado.errores],
     avisos,
   };
 }
