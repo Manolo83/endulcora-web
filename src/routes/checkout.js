@@ -360,6 +360,61 @@ router.post('/buen-fin', async (req, res) => {
   }
 });
 
+// ---- Elige tus eBooks (/elige-tus-ebooks, ver src/eligeEbooks.js) ----
+// 1 eBook $150, 5 por $500 (o el precio expres si trae un link valido). El
+// precio lo calcula siempre el servidor.
+router.post('/elige-ebooks', async (req, res) => {
+  const eligeEbooks = require('../eligeEbooks');
+  const client = mpClient();
+  if (!client) return res.status(503).json({ error: 'Los pagos todavía no están configurados.' });
+  const c = eligeEbooks.config();
+  if (!c.activo) return res.status(400).json({ error: 'Esta página no está disponible por ahora.' });
+  const { ids, email, express, fbp, fbc, gclid, gbraid, wbraid } = req.body || {};
+  const correo = String(email || '').trim().toLowerCase();
+  if (!EMAIL_RE.test(correo)) return res.status(400).json({ error: 'Escribe tu correo: ahí te mandamos tus eBooks.' });
+  const pedidos = Array.isArray(ids) ? [...new Set(ids.map(Number))] : [];
+  if (!pedidos.length) return res.status(400).json({ error: 'Elige al menos un eBook.' });
+  if (pedidos.length > 200) return res.status(400).json({ error: 'Demasiados eBooks en un solo pedido.' });
+  const disponibles = new Map(eligeEbooks.ebooks().map((p) => [p.id, p]));
+  const libros = pedidos.map((id) => disponibles.get(id));
+  if (libros.some((l) => !l)) return res.status(400).json({ error: 'Uno de los eBooks que elegiste ya no está disponible. Recarga la página.' });
+
+  const { precios, express: exp } = eligeEbooks.preciosPara(express, c);
+  const esExpress = !!(exp && !exp.vencido);
+  const lista = eligeEbooks.repartir(libros.length, precios);
+  const { total, paquetes, sueltos } = eligeEbooks.calcular(libros.length, precios);
+  const resueltos = libros.map((p, i) => ({ tipo: 'producto', itemId: p.id, titulo: p.titulo, precio: lista[i], cantidad: 1 }));
+  const userId = req.session && req.session.userId ? req.session.userId : null;
+  const viewToken = crypto.randomBytes(24).toString('hex');
+  const corto = (v) => (typeof v === 'string' ? v.slice(0, 200) : null);
+  const order = store.addOrder({ items: resueltos, total, email: correo, userId, viewToken, fbp: corto(fbp), fbc: corto(fbc), gclid: corto(gclid), gbraid: corto(gbraid), wbraid: corto(wbraid) });
+  // Un pedido de la promo expres ya no vuelve a recibir otro correo expres.
+  store.updateOrder(order.id, { promo: eligeEbooks.PROMO, promoDetalle: { paquetes, sueltos, tamano: precios.tamano }, promoExpress: esExpress, ...(esExpress ? { expressEnviadoAt: new Date().toISOString() } : {}) });
+  try {
+    const resultado = await new Preference(client).create({
+      body: {
+        items: resueltos.map((r) => ({ id: String(r.itemId), title: r.titulo, quantity: 1, unit_price: r.precio, currency_id: 'MXN' })),
+        payer: { email: correo },
+        external_reference: String(order.id),
+        back_urls: {
+          success: `${SITE_URL}/gracias?orden=${order.id}&token=${viewToken}`,
+          failure: `${SITE_URL}/elige-tus-ebooks?pago=error`,
+          pending: `${SITE_URL}/gracias?orden=${order.id}&token=${viewToken}`,
+        },
+        auto_return: 'approved',
+        notification_url: `${SITE_URL}/api/checkout/webhook`,
+      },
+    });
+    store.updateOrder(order.id, { mpPreferenceId: resultado.id });
+    const usarSandbox = process.env.MP_SANDBOX === 'true';
+    const url = usarSandbox ? (resultado.sandbox_init_point || resultado.init_point) : resultado.init_point;
+    res.status(201).json({ url, total });
+  } catch (err) {
+    store.updateOrder(order.id, { estado: 'error' });
+    res.status(502).json({ error: 'No se pudo iniciar el pago. Intenta de nuevo en un momento.' });
+  }
+});
+
 // ---- Acceso anticipado de la master class (ver src/accesoAnticipado.js) ----
 // Solo desde el link personal del registro (id + token). El mes de
 // membresia va a la cuenta de endulcora.com con el correo del registro: si

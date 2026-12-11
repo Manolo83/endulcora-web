@@ -104,6 +104,7 @@ const checkoutLimiter = rateLimit({
 });
 app.use('/api/checkout/preference', checkoutLimiter);
 app.use('/api/checkout/buen-fin', checkoutLimiter);
+app.use('/api/checkout/elige-ebooks', checkoutLimiter);
 // Tambien pide la contraseña de la cuenta: mismo limite que el login.
 app.use('/api/checkout/acceso-anticipado', clienteAuthLimiter);
 
@@ -359,6 +360,11 @@ app.get('/buen-fin', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'buen-fin.html'));
 });
 
+// Elige tus eBooks: 1 por $150 o 5 por $500 (ver src/eligeEbooks.js).
+app.get(['/elige-tus-ebooks', '/paquete-ebooks'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'elige-tus-ebooks.html'));
+});
+
 // Acceso anticipado de la master class: link personal del correo.
 app.get('/acceso-anticipado', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'acceso-anticipado.html'));
@@ -586,6 +592,7 @@ app.get('/sitemap.xml', (req, res) => {
     { loc: '/', prioridad: '1.0', frecuencia: 'weekly' },
     { loc: '/tienda', prioridad: '0.8', frecuencia: 'weekly' },
     { loc: '/ebooks', prioridad: '0.8', frecuencia: 'weekly' },
+    { loc: '/elige-tus-ebooks', prioridad: '0.8', frecuencia: 'weekly' },
     ...store.getApartadosEbooks().map((a) => ({ loc: `/ebooks-${a.slug}`, prioridad: '0.7', frecuencia: 'weekly' })),
     { loc: '/anexos', prioridad: '0.8', frecuencia: 'weekly' },
     { loc: '/recetarios', prioridad: '0.8', frecuencia: 'weekly' },
@@ -677,6 +684,8 @@ store.init()
     require('./src/entregas').iniciarEntregasAutomaticas();
     // Recordatorios del Buen Fin (3 dias, ultimo dia) y pagos a medias.
     require('./src/recordatoriosBuenFin').iniciarRecordatoriosBuenFin();
+    // Promo expres de 24 h a quien no termino de pagar sus eBooks.
+    require('./src/eligeEbooks').iniciar();
     // Correos 2 a 6 de la masterclass (plan de ventas).
     require('./src/correosMasterclass').iniciarCorreosMasterclass();
     // Correo 11 (gracias, reseña y ebook) y 13 (boletin de los lunes).

@@ -141,6 +141,19 @@ const DEFAULT_CONTENT = {
   // Pagina exclusiva para la comunidad: 1 eBook por precio_uno o 4 por
   // precio_paquete. Se apaga sola en buenfin_fin (hora CDMX, AAAA-MM-DDTHH:MM);
   // para extenderla (p. ej. a diciembre) basta con mover esa fecha.
+  // ---- Elige tus eBooks (/elige-tus-ebooks, ver src/eligeEbooks.js) ----
+  // 1 eBook por elige_precio_uno, cada elige_tamano_paquete por
+  // elige_precio_paquete. Promo expres: correo a quien no termino de pagar,
+  // con precio expres por 24 h.
+  elige_activo: 'true',
+  elige_precio_uno: '150',
+  elige_precio_paquete: '500',
+  elige_tamano_paquete: '5',
+  elige_express_activo: 'true',
+  elige_express_precio_uno: '120',
+  elige_express_precio_paquete: '450',
+  elige_express_horas_espera: '1',
+  elige_express_horas_vigencia: '24',
   buenfin_activo: 'true',
   // Recordatorios automaticos (quedan 3 dias, ultimo dia) y "Tus eBooks te
   // esperan" para pagos a medias (ver src/recordatoriosBuenFin.js).

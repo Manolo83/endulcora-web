@@ -1232,6 +1232,49 @@ router.delete('/api/clase-gratis/registros/:id', requireAdmin, (req, res) => {
   res.json({ ok: true });
 });
 
+// Avisa por correo a todos los registrados de un horario de la clase gratis
+// activa que ese horario se cancelo (ej. Manuel, 7 dic 2026: se cae el
+// horario de las 18:00 de Casa de Jengibre por espacio). Manda en segundo
+// plano y responde de una vez con cuantos van a recibir el aviso; no manda
+// dos veces al mismo registro (horarioCanceladoEnviado).
+router.post('/api/clase-gratis/cancelar-horario', requireAdmin, (req, res) => {
+  const contenido = store.getContent();
+  const fecha = contenido.clasegratis_fecha;
+  const horario = String((req.body || {}).horario || '').trim();
+  if (!fecha) return res.status(400).json({ error: 'No hay clase gratis configurada.' });
+  const horarios = String(contenido.clasegratis_horarios || '').split(',').map((h) => h.trim()).filter(Boolean);
+  if (!horarios.includes(horario)) return res.status(400).json({ error: 'Ese horario no existe en la clase activa.' });
+  const otrosHorarios = horarios.filter((h) => h !== horario);
+  const registros = store.getRegistrosClaseGratis().filter((r) => r.fecha === fecha && r.horario === horario && r.correo && !r.horarioCanceladoEnviado);
+  res.status(202).json({ ok: true, total: registros.length });
+  const { enviarCorreoCancelacionHorarioClaseGratis } = require('../email');
+  const tituloClase = String(contenido.clasegratis_titulo || '').replace(/^(masterclass|clase)( gratis)?:?\s*/i, '').trim();
+  (async () => {
+    for (const r of registros) {
+      const contacto = store.getContactosCampana().find((c) => c.email === String(r.correo).toLowerCase());
+      if (contacto && contacto.activo === false) {
+        store.updateRegistroClaseGratis(r.id, { horarioCanceladoEnviado: 'omitido-baja' });
+        continue;
+      }
+      try {
+        await enviarCorreoCancelacionHorarioClaseGratis({
+          to: r.correo,
+          nombre: r.nombre,
+          horario,
+          fecha,
+          tituloClase,
+          otrosHorarios,
+          numeroWhatsapp: contenido.whatsapp_numero,
+        });
+        store.updateRegistroClaseGratis(r.id, { horarioCanceladoEnviado: new Date().toISOString() });
+      } catch (e) {
+        console.error(`[clase-gratis] No se pudo mandar el aviso de cancelacion a ${r.correo}:`, e.message);
+      }
+      await new Promise((ok) => setTimeout(ok, 200));
+    }
+  })();
+});
+
 // ---- Control de aforo (correo "¿Asistirás?" con botones Sí/No + tope de
 // cupo por horario, numero de inscrito) ----
 router.get('/api/clase-gratis/confirmaciones/resumen', requireAdmin, (req, res) => {

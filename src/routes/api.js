@@ -850,6 +850,29 @@ router.get('/buen-fin', (req, res) => {
   });
 });
 
+// ---- Elige tus eBooks (/elige-tus-ebooks) ----
+// Nunca se manda la ruta del PDF. ?express=<pedido>.<token> trae el precio
+// de la promo expres si el link sigue vigente.
+router.get('/elige-ebooks', (req, res) => {
+  const eligeEbooks = require('../eligeEbooks');
+  const contenido = store.getContent();
+  const c = eligeEbooks.config(contenido);
+  const { precios, express } = eligeEbooks.preciosPara(req.query.express, c);
+  res.set('Cache-Control', 'no-store').json({
+    abierta: c.activo,
+    precioUno: precios.precioUno,
+    precioPaquete: precios.precioPaquete,
+    tamano: precios.tamano,
+    normal: { precioUno: c.precioUno, precioPaquete: c.precioPaquete },
+    express: express ? { vencido: !!express.vencido, hasta: express.hasta || null } : null,
+    whatsapp: contenido.whatsapp_numero || '',
+    apartados: store.getApartadosEbooks().map((a) => ({ slug: a.slug, nombre: a.nombre })),
+    ebooks: c.activo
+      ? eligeEbooks.ebooks().map((p) => ({ id: p.id, titulo: p.titulo, subtitulo: p.subtitulo || '', descripcionCorta: p.descripcionCorta || '', imagen: p.imagen || '', apartado: p.apartado || '', slug: p.slug || '' }))
+      : [],
+  });
+});
+
 // ---- Acceso anticipado de la master class (ver src/accesoAnticipado.js) ----
 // Pagina personal del link del correo: solo con id + token del registro.
 // Link fijo a la transmision de la masterclass (lo que este en
