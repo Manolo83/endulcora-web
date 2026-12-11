@@ -340,7 +340,8 @@ router.get('/blog/:slug', (req, res) => {
 });
 
 router.get('/products', (req, res) => {
-  res.json(store.getProducts());
+  // Sin la ruta del archivo de pago: solo se dice si tiene archivo.
+  res.json(store.getProducts().map((p) => ({ ...p, archivo: p.archivo ? true : '' })));
 });
 
 // Apartados del catalogo de eBooks (/ebooks-<slug>), para el mosaico y el

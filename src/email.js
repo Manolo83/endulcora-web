@@ -1,9 +1,29 @@
 const { Resend } = require('resend');
 
+// Los archivos de pago (/uploads/...) ya no se sirven por URL publica: los
+// adjuntos que apuntan ahi se leen del disco y se mandan como contenido.
+function adjuntosLocales(attachments) {
+  if (!Array.isArray(attachments)) return attachments;
+  const fs = require('fs');
+  const path = require('path');
+  const { UPLOAD_DIR } = require('./config');
+  return attachments.map((a) => {
+    const m = a && typeof a.path === 'string' && a.path.match(/\/uploads\/([^/?#]+)/);
+    if (!m) return a;
+    const ruta = path.join(UPLOAD_DIR, path.basename(decodeURIComponent(m[1])));
+    if (!fs.existsSync(ruta)) return a;
+    const { path: _p, ...resto } = a;
+    return { ...resto, content: fs.readFileSync(ruta) };
+  });
+}
+
 function resendClient() {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return null;
-  return new Resend(apiKey);
+  const client = new Resend(apiKey);
+  const send = client.emails.send.bind(client.emails);
+  client.emails.send = (payload, ...rest) => send(payload && payload.attachments ? { ...payload, attachments: adjuntosLocales(payload.attachments) } : payload, ...rest);
+  return client;
 }
 
 function formatoMonto(n) {
