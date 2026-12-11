@@ -101,16 +101,16 @@ src="https://www.facebook.com/tr?id=1302735011542499&ev=PageView&noscript=1"
 <header class="bg-crema border-b border-vino/10">
   <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-5">
     <a href="/" class="flex items-center"><img src="/logo-endulcora.png" alt="Endulcora · Estudio Gastronómico" class="h-10 w-auto"></a>
-    <a id="whatsHeader" href="#" target="_blank" rel="noopener" class="hidden rounded-full border border-vino/20 px-4 py-2 font-ui text-[11px] font-700 uppercase tracking-wider text-vino hover:border-vino transition">¿Dudas? WhatsApp</a>
+    <a id="whatsHeader" href="#" target="_blank" rel="noopener" class="hidden whitespace-nowrap rounded-full border border-vino/20 px-4 py-2 font-ui text-[11px] font-700 uppercase tracking-wider text-vino hover:border-vino transition">¿Dudas? WhatsApp</a>
   </div>
 </header>
 
 <main id="vistaPromo" class="pb-44">
   <!-- Hero -->
-  <section class="relative overflow-hidden bg-vino text-crema">
-    <span class="cinta" id="cinta">5 POR $500</span>
-    <div class="mx-auto max-w-5xl px-5 py-10 sm:py-14">
-      <p id="kicker" class="pr-24 font-ui text-[11px] font-700 uppercase tracking-[.26em] text-flama">eBooks Endulcora · PDF + app</p>
+  <section data-vida-hero data-cinta="no" class="relative overflow-hidden bg-vino text-crema">
+        <div class="mx-auto max-w-5xl px-5 py-10 sm:py-14">
+      <span id="cinta" class="inline-block rounded-full bg-rojo px-4 py-1.5 font-ui text-[11px] font-700 uppercase tracking-[.18em] text-white shadow">5 POR $500</span>
+      <p id="kicker" class="mt-4 font-ui text-[11px] font-700 uppercase tracking-[.26em] text-flama">eBooks Endulcora · PDF + app</p>
       <h1 id="tituloHero" class="mt-3 max-w-2xl font-display text-[40px] leading-[1.02] sm:text-6xl">Más de 50 recetas y un modelo de negocio por $<span class="precioUno">150</span></h1>
       <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-crema/85">Cada eBook trae <strong class="text-flama">más de 50 recetas probadas</strong> con costeo y <strong class="text-flama">un modelo de negocio</strong> para venderlas desde casa. Y si te llevas <span class="tamano">5</span>, pagas solo <strong class="text-flama">$<span class="precioPaquete">500</span></strong>: <strong class="text-flama">$<span class="precioPorLibro">100</span> cada uno</strong>. Los recibes al momento en tu correo.</p>
       <div id="bloqueReloj" class="mt-6 hidden">
@@ -124,6 +124,9 @@ src="https://www.facebook.com/tr?id=1302735011542499&ev=PageView&noscript=1"
         <p id="textoFin" class="mt-2 text-[12px] text-crema/60"></p>
       </div>
       <a href="#catalogo" class="boton-vivo mt-7 inline-flex items-center justify-center rounded-full bg-flama px-8 py-4 font-ui text-[13px] font-700 uppercase tracking-wider text-carbon shadow-lg">Elegir mis eBooks</a>
+      <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-ui text-[12px] font-600 text-crema/85">
+        <li>✓ Descarga inmediata</li><li>✓ Pago seguro con Mercado Pago</li><li>✓ PDF + app, para siempre</li>
+      </ul>
       <p id="pruebaSocial" class="mt-4 hidden text-[13px] text-crema/80"></p>
     </div>
   </section>
