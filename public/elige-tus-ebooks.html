@@ -282,7 +282,7 @@ src="https://www.facebook.com/tr?id=1302735011542499&ev=PageView&noscript=1"
 <div id="modalPago" class="fixed inset-0 z-50 hidden items-end justify-center bg-carbon/60 p-0 sm:items-center sm:p-4">
   <div class="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-6 sm:rounded-3xl" role="dialog" aria-modal="true" aria-labelledby="tituloPago">
     <div class="flex items-start justify-between gap-3">
-      <h2 id="tituloPago" class="font-display text-2xl leading-tight text-vino">Ya casi son tuyos</h2>
+      <h2 id="tituloPago" class="font-display text-2xl leading-tight text-vino">Tus eBooks, a un paso</h2>
       <button type="button" id="btnCerrarPago" aria-label="Cerrar" class="grid h-8 w-8 shrink-0 place-items-center rounded-full text-carbon/50 hover:bg-vino/10">✕</button>
     </div>
 
@@ -295,17 +295,20 @@ src="https://www.facebook.com/tr?id=1302735011542499&ev=PageView&noscript=1"
 
     <div id="resumenPago" class="mt-4 rounded-2xl bg-crema/70 p-4 text-sm"></div>
     <form id="formPago" class="mt-4 grid gap-2">
-      <label for="correoPago" class="font-ui text-[11px] font-600 uppercase tracking-widest text-carbon/60">Tu correo (ahí te mandamos tus eBooks)</label>
+      <label for="correoPago" class="font-ui text-[11px] font-600 uppercase tracking-widest text-carbon/60">Tu correo para mandarte tus eBooks</label>
       <input id="correoPago" type="email" required autocomplete="email" placeholder="tu@correo.com" class="w-full rounded-xl border border-vino/20 bg-crema/60 px-4 py-3 text-base outline-none focus:border-vino/50">
-      <p class="text-[12px] text-carbon/55">Revisa que esté bien escrito: es la única forma en que te llegan.</p>
+      <button type="button" id="btnAgregarWhats" class="text-left text-[13px] font-600 text-morado underline">+ Agregar mi WhatsApp (opcional)</button>
+      <div id="bloqueWhats" class="hidden">
       <label for="whatsPago" class="mt-2 font-ui text-[11px] font-600 uppercase tracking-widest text-carbon/60">Tu WhatsApp <span class="normal-case tracking-normal text-carbon/45">(opcional)</span></label>
       <input id="whatsPago" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="55 1234 5678" class="w-full rounded-xl border border-vino/20 bg-crema/60 px-4 py-3 text-base outline-none focus:border-vino/50">
       <p class="text-[12px] text-carbon/55">Por si algo falla con tu pago o tu descarga, te ayudamos por ahí.</p>
+      </div>
       <p id="errorPago" class="hidden rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"></p>
       <button type="submit" id="btnPagar" class="boton-vivo mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-flama py-4 font-ui text-[13px] font-700 uppercase tracking-wider text-carbon disabled:opacity-60">
         <span id="spinnerPago" class="spinner hidden"></span><span id="btnPagarTexto">Pagar con Mercado Pago</span>
       </button>
-      <p class="text-center text-[11px] text-carbon/50">Pago seguro con Mercado Pago · tarjeta, OXXO o transferencia</p>
+      <div class="mt-1 flex flex-wrap justify-center gap-2 text-[11px] font-600 text-carbon/70"><span class="rounded-full bg-crema px-3 py-1 ring-1 ring-vino/10">💳 Tarjeta</span><span class="rounded-full bg-crema px-3 py-1 ring-1 ring-vino/10">🏪 OXXO</span><span class="rounded-full bg-crema px-3 py-1 ring-1 ring-vino/10">🏦 Transferencia</span></div>
+      <p class="text-center text-[11px] text-carbon/50">🔒 Pago seguro con Mercado Pago · descarga al momento</p>
       <a id="whatsPagoBtn" href="https://wa.me/5215575933916?text=Hola%2C%20quiero%20comprar%20eBooks%20de%20Endulcora%20y%20tengo%20una%20duda." target="_blank" rel="noopener" class="mt-1 flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#25D366] py-3 font-ui text-[12px] font-700 uppercase tracking-wider text-[#128C7E] hover:bg-[#25D366]/10">💬 ¿Dudas? Pregúntanos por WhatsApp</a>
     </form>
   </div>
@@ -606,9 +609,14 @@ function abrirPago(){
   if(!n) return;
   const s = siguientePaquete(n);
   const espera = document.getElementById('espera');
+  // Pago corto (Manuel, 12 dic 2026): el empujon de "elige mas" ya va en la
+  // barra de abajo; dentro del pago solo correo y pagar.
+  const MOSTRAR_EMPUJE_EN_PAGO = false;
   // Ultimo empujon: si con 1-2 eBooks mas paga lo mismo o menos, se le dice
   // antes de mandarlo a pagar.
-  if(s && s.diferencia <= 0){
+  if(!MOSTRAR_EMPUJE_EN_PAGO){
+    espera.classList.add('hidden');
+  }else if(s && s.diferencia <= 0){
     document.getElementById('esperaTitulo').textContent = s.diferencia < 0 ? `¡Espera! Te sale más barato llevarte ${s.meta}` : `¡Espera! Te llevas ${s.meta} por el mismo precio`;
     document.getElementById('esperaTexto').textContent = s.diferencia < 0
       ? `Por ${n} eBooks pagas $${pesos(totalPara(n))}. Si eliges ${s.faltan === 1 ? '1 más' : `${s.faltan} más`}, pagas $${pesos(totalPara(s.meta))} por ${s.meta}: $${pesos(-s.diferencia)} menos.`
@@ -626,7 +634,7 @@ function abrirPago(){
   const titulos = PROMO.ebooks.filter(e => ELEGIDOS.has(e.id)).map(e => e.titulo);
   document.getElementById('resumenPago').innerHTML = `
     <p class="font-600 text-vino">${n === 1 ? '1 eBook' : `${n} eBooks`} · $${pesos(totalPara(n))} <span class="font-400 text-carbon/45 line-through">$${pesos(normalPara([...ELEGIDOS]))}</span></p>
-    <ul class="mt-2 grid gap-0.5 text-[13px] text-carbon/70">${titulos.map(t => `<li>· ${escapeHtml(t)}</li>`).join('')}</ul>`;
+    <p class="mt-1 text-[12px] text-carbon/60">${titulos.map(t => escapeHtml(t)).join(' · ')}</p>`;
   document.getElementById('btnPagarTexto').textContent = `Pagar $${pesos(totalPara(n))} con Mercado Pago`;
   document.getElementById('errorPago').classList.add('hidden');
   const modal = document.getElementById('modalPago');
@@ -641,6 +649,11 @@ function cerrarPago(){
   modal.classList.remove('flex');
 }
 document.getElementById('btnContinuar').addEventListener('click', abrirPago);
+document.getElementById('btnAgregarWhats').addEventListener('click', () => {
+  document.getElementById('bloqueWhats').classList.remove('hidden');
+  document.getElementById('btnAgregarWhats').classList.add('hidden');
+  document.getElementById('whatsPago').focus();
+});
 document.getElementById('btnCerrarPago').addEventListener('click', cerrarPago);
 document.getElementById('modalPago').addEventListener('click', (e) => { if(e.target.id === 'modalPago') cerrarPago(); });
 document.getElementById('btnElegirMas').addEventListener('click', () => {
