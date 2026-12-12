@@ -369,7 +369,8 @@ router.post('/elige-ebooks', async (req, res) => {
   if (!client) return res.status(503).json({ error: 'Los pagos todavía no están configurados.' });
   const c = eligeEbooks.config();
   if (!c.activo) return res.status(400).json({ error: 'Esta página no está disponible por ahora.' });
-  const { ids, email, express, fbp, fbc, gclid, gbraid, wbraid } = req.body || {};
+  const { ids, email, whatsapp, express, fbp, fbc, gclid, gbraid, wbraid } = req.body || {};
+  const telefono = String(whatsapp || '').replace(/\D/g, '').slice(-12) || null;
   const correo = String(email || '').trim().toLowerCase();
   if (!EMAIL_RE.test(correo)) return res.status(400).json({ error: 'Escribe tu correo: ahí te mandamos tus eBooks.' });
   const pedidos = Array.isArray(ids) ? [...new Set(ids.map(Number))] : [];
@@ -387,7 +388,7 @@ router.post('/elige-ebooks', async (req, res) => {
   const userId = req.session && req.session.userId ? req.session.userId : null;
   const viewToken = crypto.randomBytes(24).toString('hex');
   const corto = (v) => (typeof v === 'string' ? v.slice(0, 200) : null);
-  const order = store.addOrder({ items: resueltos, total, email: correo, userId, viewToken, fbp: corto(fbp), fbc: corto(fbc), gclid: corto(gclid), gbraid: corto(gbraid), wbraid: corto(wbraid) });
+  const order = store.addOrder({ items: resueltos, total, email: correo, telefono, userId, viewToken, fbp: corto(fbp), fbc: corto(fbc), gclid: corto(gclid), gbraid: corto(gbraid), wbraid: corto(wbraid) });
   // Un pedido de la promo expres ya no vuelve a recibir otro correo expres.
   store.updateOrder(order.id, { promo: eligeEbooks.PROMO, promoDetalle: { paquetes, sueltos, tamano: precios.tamano }, promoExpress: esExpress, ...(esExpress ? { expressEnviadoAt: new Date().toISOString() } : {}) });
   try {
