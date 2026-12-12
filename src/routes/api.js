@@ -870,7 +870,7 @@ router.get('/elige-ebooks', (req, res) => {
     whatsapp: contenido.whatsapp_numero || '',
     apartados: store.getApartadosEbooks().map((a) => ({ slug: a.slug, nombre: a.nombre })),
     ebooks: c.activo
-      ? eligeEbooks.ebooks().map((p) => ({ id: p.id, titulo: p.titulo, subtitulo: p.subtitulo || '', descripcionCorta: p.descripcionCorta || '', imagen: p.imagen || '', apartado: p.apartado || '', slug: p.slug || '', muestras: eligeEbooks.muestras(p.slug) }))
+      ? eligeEbooks.ebooks().map((p) => ({ id: p.id, titulo: p.titulo, subtitulo: p.subtitulo || '', descripcionCorta: p.descripcionCorta || '', imagen: eligeEbooks.FOTOS[p.slug] || p.imagen || '', apartado: p.apartado || '', slug: p.slug || '', muestras: eligeEbooks.muestras(p.slug) }))
       : [],
     masVendidos: c.activo ? eligeEbooks.masVendidos(c.tamano) : [],
     paquetes: c.activo ? eligeEbooks.paquetes(contenido) : [],
