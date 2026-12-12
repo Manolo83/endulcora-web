@@ -105,6 +105,8 @@ const checkoutLimiter = rateLimit({
 app.use('/api/checkout/preference', checkoutLimiter);
 app.use('/api/checkout/buen-fin', checkoutLimiter);
 app.use('/api/checkout/elige-ebooks', checkoutLimiter);
+// Contador del embudo de /elige-tus-ebooks: pocos eventos por visita.
+app.use('/api/elige-ebooks/evento', rateLimit({ windowMs: 10 * 60 * 1000, max: 40, standardHeaders: true, legacyHeaders: false }));
 // Tambien pide la contraseña de la cuenta: mismo limite que el login.
 app.use('/api/checkout/acceso-anticipado', clienteAuthLimiter);
 

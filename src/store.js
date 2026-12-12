@@ -153,6 +153,12 @@ const DEFAULT_CONTENT = {
   elige_express_precio_uno: '120',
   elige_express_precio_paquete: '450',
   elige_express_horas_espera: '1',
+  // Opiniones de compradores en /elige-tus-ebooks: una por renglon,
+  // "Nombre | texto" (Manuel, 12 dic 2026). Vacio = no se muestra la seccion.
+  elige_opiniones: '',
+  // Paquetes armados por tema: JSON [{ nombre, slugs: [...], hasta }]. Cada
+  // paquete de 5 cuesta lo mismo que 5 por $500.
+  elige_paquetes: JSON.stringify([{ nombre: 'Paquete Navidad', texto: 'Los 5 eBooks para vender en temporada navideña.', slugs: ['postres-navidenos', 'galletas-decoradas', 'bomboneria', 'galleteria-fina', 'pays-y-tartas'], hasta: '2027-01-06T23:59:00-06:00' }]),
   elige_express_horas_vigencia: '24',
   buenfin_activo: 'true',
   // Recordatorios automaticos (quedan 3 dias, ultimo dia) y "Tus eBooks te
@@ -3061,6 +3067,19 @@ module.exports = {
 
   // ---- Promos semanales de talleres (carrusel de anuncios) ----
   // ---- Pedidos (Mercado Pago) ----
+  // Embudo de /elige-tus-ebooks: { 'YYYY-MM-DD': { visita: n, ... } }.
+  getEmbudoElige() {
+    return load().eligeEmbudo || {};
+  },
+  sumarEmbudoElige(conteos) {
+    const data = load();
+    if (!data.eligeEmbudo) data.eligeEmbudo = {};
+    Object.entries(conteos).forEach(([dia, pasos]) => {
+      const d = data.eligeEmbudo[dia] || (data.eligeEmbudo[dia] = {});
+      Object.entries(pasos).forEach(([paso, n]) => { d[paso] = (d[paso] || 0) + n; });
+    });
+    save();
+  },
   getOrders() {
     const data = load();
     return [...data.orders].sort((a, b) => b.id - a.id);
