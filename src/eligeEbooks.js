@@ -192,7 +192,15 @@ async function revisarCarritos(ahora = new Date()) {
 // scripts/generar_muestras_ebooks.py a partir del PDF).
 // Foto en vez de portada de diseño cuando la imagen del producto no es una
 // foto del platillo (Manuel, 12 dic 2026: Velas se veia distinta).
-const FOTOS = { 'velas-comestibles-paquete': '/img/VelasComestibles_foto_portada_v1.jpg' };
+// Todas las tarjetas con foto del platillo (Manuel, 12 dic 2026): los eBooks
+// cuya imagen es la portada de diseño usan una foto sacada del propio PDF.
+const FOTOS = Object.fromEntries(
+  fs.existsSync(path.join(__dirname, '..', 'public', 'img', 'fotos-ebooks'))
+    ? fs.readdirSync(path.join(__dirname, '..', 'public', 'img', 'fotos-ebooks'))
+      .filter((f) => f.endsWith('_foto_portada_v1.jpg'))
+      .map((f) => [f.replace('_foto_portada_v1.jpg', ''), `/img/fotos-ebooks/${f}`])
+    : []
+);
 
 const CARPETA_MUESTRAS = path.join(__dirname, '..', 'public', 'img', 'muestras');
 function muestras(slug) {
