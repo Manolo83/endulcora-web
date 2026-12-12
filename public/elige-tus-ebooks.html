@@ -281,11 +281,15 @@ src="https://www.facebook.com/tr?id=1302735011542499&ev=PageView&noscript=1"
       <label for="correoPago" class="font-ui text-[11px] font-600 uppercase tracking-widest text-carbon/60">Tu correo (ahí te mandamos tus eBooks)</label>
       <input id="correoPago" type="email" required autocomplete="email" placeholder="tu@correo.com" class="w-full rounded-xl border border-vino/20 bg-crema/60 px-4 py-3 text-base outline-none focus:border-vino/50">
       <p class="text-[12px] text-carbon/55">Revisa que esté bien escrito: es la única forma en que te llegan.</p>
+      <label for="whatsPago" class="mt-2 font-ui text-[11px] font-600 uppercase tracking-widest text-carbon/60">Tu WhatsApp <span class="normal-case tracking-normal text-carbon/45">(opcional)</span></label>
+      <input id="whatsPago" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="55 1234 5678" class="w-full rounded-xl border border-vino/20 bg-crema/60 px-4 py-3 text-base outline-none focus:border-vino/50">
+      <p class="text-[12px] text-carbon/55">Por si algo falla con tu pago o tu descarga, te ayudamos por ahí.</p>
       <p id="errorPago" class="hidden rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"></p>
       <button type="submit" id="btnPagar" class="boton-vivo mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-flama py-4 font-ui text-[13px] font-700 uppercase tracking-wider text-carbon disabled:opacity-60">
         <span id="spinnerPago" class="spinner hidden"></span><span id="btnPagarTexto">Pagar con Mercado Pago</span>
       </button>
       <p class="text-center text-[11px] text-carbon/50">Pago seguro con Mercado Pago · tarjeta, OXXO o transferencia</p>
+      <a id="whatsPagoBtn" href="https://wa.me/5215575933916?text=Hola%2C%20quiero%20comprar%20eBooks%20de%20Endulcora%20y%20tengo%20una%20duda." target="_blank" rel="noopener" class="mt-1 flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#25D366] py-3 font-ui text-[12px] font-700 uppercase tracking-wider text-[#128C7E] hover:bg-[#25D366]/10">💬 ¿Dudas? Pregúntanos por WhatsApp</a>
     </form>
   </div>
 </div>
@@ -511,6 +515,7 @@ document.getElementById('formPago').addEventListener('submit', async (e) => {
       body: JSON.stringify({
         ids: [...ELEGIDOS],
         email: document.getElementById('correoPago').value.trim(),
+        whatsapp: document.getElementById('whatsPago').value.trim(),
         express: EXPRESS,
         fbp: leerCookie('_fbp'),
         fbc: leerCookie('_fbc'),
@@ -579,6 +584,7 @@ document.getElementById('formPago').addEventListener('submit', async (e) => {
     const header = document.getElementById('whatsHeader');
     header.href = link;
     header.classList.remove('hidden'); header.classList.add('hidden','sm:inline-flex');
+    document.getElementById('whatsPagoBtn').href = `https://wa.me/52${PROMO.whatsapp}?text=${encodeURIComponent('Hola, quiero comprar eBooks de Endulcora y tengo una duda.')}`;
   }
 
   // Recupera la seleccion si regresa (p. ej. de Mercado Pago), solo con

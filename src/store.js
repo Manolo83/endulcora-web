@@ -3068,13 +3068,14 @@ module.exports = {
   getOrder(id) {
     return load().orders.find((o) => o.id === Number(id)) || null;
   },
-  addOrder({ items, total, email, userId, viewToken, fbp, fbc, gclid, gbraid, wbraid }) {
+  addOrder({ items, total, email, telefono, userId, viewToken, fbp, fbc, gclid, gbraid, wbraid }) {
     const data = load();
     const item = {
       id: nextId(data.orders),
       items,
       total,
       email: email || '',
+      ...(telefono ? { telefono } : {}),
       userId: userId || null,
       estado: 'pendiente',
       mpPreferenceId: null,
