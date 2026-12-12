@@ -353,6 +353,62 @@ async function respaldarAhora() {
     console.error('[store] No se pudo guardar el respaldo diario:', e.message);
   }
 }
+// Separar la base en tablas, fase 1 (plan aprobado por Manuel el 22 nov
+// 2026): copia de solo lectura. Cada 15 min se copian los registros del
+// blob app_data a tablas propias (espejo_*). Nada del sitio lee todavia de
+// estas tablas y el blob no se toca: si algo falla, el sitio sigue igual.
+const ESPEJO_TABLAS = {
+  espejo_pedidos: 'orders',
+  espejo_inscripciones: 'inscripcionesTaller',
+  espejo_sesiones_taller: 'sesionesTaller',
+  espejo_membresia_pagos: 'membresiaPagos',
+  espejo_usuarios: 'users',
+  espejo_suscriptores: 'subscribers',
+  espejo_contactos: 'contactosCampana',
+  espejo_campanas_correo: 'campanasCorreo',
+};
+let espejoEstado = { corrida: null, error: null, tablas: {} };
+async function copiarAEspejo() {
+  if (!data) return;
+  const client = await pool.connect();
+  try {
+    const tablas = {};
+    for (const [tabla, campo] of Object.entries(ESPEJO_TABLAS)) {
+      const lista = Array.isArray(data[campo]) ? data[campo] : [];
+      // Una fila por clave (si hay repetidos, queda el ultimo).
+      const porClave = new Map();
+      lista.forEach((r, i) => {
+        const k = r && (r.id ?? r.correo ?? r.email);
+        porClave.set(String(k != null ? k : 'i' + i), r);
+      });
+      const filas = [...porClave].map(([clave, datos]) => ({ clave, datos }));
+      await client.query(`CREATE TABLE IF NOT EXISTS ${tabla} (
+        clave TEXT PRIMARY KEY, datos JSONB NOT NULL, copiado_en TIMESTAMPTZ NOT NULL DEFAULT now())`);
+      await client.query('BEGIN');
+      await client.query(`DELETE FROM ${tabla}`);
+      await client.query(
+        `INSERT INTO ${tabla} (clave, datos)
+         SELECT e->>'clave', e->'datos' FROM jsonb_array_elements($1::jsonb) e
+`,
+        [JSON.stringify(filas)]
+      );
+      await client.query('COMMIT');
+      const n = (await client.query(`SELECT count(*)::int AS n FROM ${tabla}`)).rows[0].n;
+      tablas[tabla] = { enBlob: lista.length, enTabla: n, igual: n === filas.length };
+    }
+    espejoEstado = { corrida: new Date().toISOString(), error: null, tablas };
+    console.log('[espejo] copia lista', JSON.stringify(tablas));
+  } catch (err) {
+    try { await client.query('ROLLBACK'); } catch (_) {}
+    espejoEstado = { ...espejoEstado, corrida: new Date().toISOString(), error: err.message };
+    console.error('[espejo] fallo la copia (el sitio sigue igual):', err.message);
+  } finally {
+    client.release();
+  }
+}
+setTimeout(copiarAEspejo, 3 * 60 * 1000).unref();
+setInterval(copiarAEspejo, 15 * 60 * 1000).unref();
+
 setTimeout(respaldarAhora, 5 * 60 * 1000).unref();
 setInterval(respaldarAhora, 60 * 60 * 1000).unref();
 
@@ -2509,6 +2565,8 @@ function claveSesionClaseEnVivo(youtubeId, fecha) {
 }
 
 module.exports = {
+  getEspejoEstado: () => espejoEstado,
+  copiarAEspejo,
   init,
   flush,
   UPLOAD_DIR,

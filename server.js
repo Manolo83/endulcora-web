@@ -502,6 +502,8 @@ app.get('/galeria', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'galeria.html'));
 });
 
+// Estado de la copia a tablas (fase 1): solo conteos, sin datos de nadie.
+app.get('/api/salud/espejo', (req, res) => { res.json(store.getEspejoEstado()); });
 app.get('/app/talleres', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'app-talleres.html'));
 });
