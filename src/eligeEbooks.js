@@ -8,6 +8,8 @@
 // con un link personal: sus mismos eBooks con precio expres durante 24 h.
 // El servidor revisa el link y la hora al cobrar.
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const store = require('./store');
 const promoBuenFin = require('./promoBuenFin');
 
@@ -184,6 +186,87 @@ async function revisarCarritos(ahora = new Date()) {
   return { enviados };
 }
 
+
+// ---- Muestras, más vendidos, paquetes por tema y opiniones ----
+// Paginas de muestra en public/img/muestras/<slug>-1..3.webp (las genera
+// scripts/generar_muestras_ebooks.py a partir del PDF).
+const CARPETA_MUESTRAS = path.join(__dirname, '..', 'public', 'img', 'muestras');
+function muestras(slug) {
+  if (!slug) return [];
+  return [1, 2, 3].map((i) => `${slug}-${i}.webp`)
+    .filter((f) => fs.existsSync(path.join(CARPETA_MUESTRAS, f)))
+    .map((f) => `/img/muestras/${f}`);
+}
+
+// Los eBooks que más se han vendido (pagos aprobados en todo el sitio).
+function masVendidos(n = 5) {
+  const ids = new Set(ebooks().map((e) => e.id));
+  const cuenta = new Map();
+  store.getOrders().filter((o) => o.estado === 'aprobado').forEach((o) => {
+    (o.items || []).forEach((i) => {
+      const id = Number(i.itemId);
+      if (i.tipo === 'producto' && ids.has(id)) cuenta.set(id, (cuenta.get(id) || 0) + 1);
+    });
+  });
+  return [...cuenta.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(([id]) => id);
+}
+
+// Paquetes armados por tema, vigentes y con todos sus eBooks disponibles.
+function paquetes(c = store.getContent(), ahora = new Date()) {
+  let lista = [];
+  try { lista = JSON.parse(c.elige_paquetes || '[]'); } catch (e) { return []; }
+  const porSlug = new Map(ebooks().map((e) => [e.slug, e]));
+  return (Array.isArray(lista) ? lista : [])
+    .filter((p) => p && p.nombre && Array.isArray(p.slugs) && (!p.hasta || new Date(p.hasta) > ahora))
+    .map((p) => ({ nombre: String(p.nombre), texto: String(p.texto || ''), hasta: p.hasta || null, ids: p.slugs.map((s) => porSlug.get(s)).filter(Boolean).map((e) => e.id) }))
+    .filter((p) => p.ids.length >= 2);
+}
+
+// "Nombre | texto", una por renglon.
+function opiniones(c = store.getContent()) {
+  return String(c.elige_opiniones || '').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
+    const i = l.indexOf('|');
+    return i > 0 ? { nombre: l.slice(0, i).trim(), texto: l.slice(i + 1).trim() } : { nombre: '', texto: l };
+  }).filter((o) => o.texto).slice(0, 12);
+}
+
+// ---- Embudo: en qué paso se va la gente ----
+// Se cuenta en memoria y se guarda cada 10 minutos (el store guarda todo el
+// JSON en cada escritura; no se escribe por cada visita).
+const PASOS = ['visita', 'muestra', 'elige', 'comprar', 'pagar'];
+let pendiente = {};
+function diaCdmx(fecha = new Date()) {
+  return fecha.toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
+}
+function registrarPaso(paso) {
+  if (!PASOS.includes(paso)) return false;
+  const dia = diaCdmx();
+  const d = pendiente[dia] || (pendiente[dia] = {});
+  d[paso] = (d[paso] || 0) + 1;
+  return true;
+}
+function guardarEmbudo() {
+  if (!Object.keys(pendiente).length) return;
+  const conteos = pendiente;
+  pendiente = {};
+  store.sumarEmbudoElige(conteos);
+}
+function resumenEmbudo(dias = 7, ahora = new Date()) {
+  const guardado = store.getEmbudoElige();
+  const desde = diaCdmx(new Date(ahora.getTime() - (dias - 1) * 864e5));
+  const total = Object.fromEntries(PASOS.map((p) => [p, 0]));
+  const sumar = (obj) => Object.entries(obj).forEach(([dia, pasos]) => {
+    if (dia < desde) return;
+    PASOS.forEach((p) => { total[p] += Number(pasos[p] || 0); });
+  });
+  sumar(guardado);
+  sumar(pendiente);
+  const limite = new Date(`${desde}T00:00:00-06:00`);
+  const aprobados = store.getOrders().filter((o) => o.promo === PROMO && o.estado === 'aprobado' && new Date(o.createdAt) >= limite);
+  total.compraron = aprobados.length;
+  return { dias, desde, pasos: total };
+}
+
 function resumen() {
   const pedidos = store.getOrders();
   const aprobados = pedidos.filter((o) => o.promo === PROMO && o.estado === 'aprobado');
@@ -199,8 +282,9 @@ function resumen() {
 }
 
 function iniciar() {
+  setInterval(() => { try { guardarEmbudo(); } catch (e) { console.error('[eligeEbooks] embudo:', e.message); } }, 10 * 60 * 1000).unref();
   setTimeout(() => revisarCarritos().catch(() => {}), 5 * 60 * 1000);
   setInterval(() => revisarCarritos().catch(() => {}), 10 * 60 * 1000);
 }
 
-module.exports = { PROMO, config, ebooks, calcular, repartir, pedidoExpress, preciosPara, candidatos, revisarCarritos, resumen, iniciar };
+module.exports = { muestras, masVendidos, paquetes, opiniones, registrarPaso, guardarEmbudo, resumenEmbudo, PROMO, config, ebooks, calcular, repartir, pedidoExpress, preciosPara, candidatos, revisarCarritos, resumen, iniciar };

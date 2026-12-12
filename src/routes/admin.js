@@ -303,6 +303,12 @@ router.delete('/api/content/clasegratis-recetario', requireAdmin, (req, res) => 
   res.json({ content });
 });
 
+// ---- Elige tus eBooks: embudo y recuperacion de pagos a medias ----
+router.get('/api/elige-ebooks/resumen', requireAdmin, (req, res) => {
+  const e = require('../eligeEbooks');
+  res.json({ semana: e.resumenEmbudo(7), mes: e.resumenEmbudo(30), ...e.resumen(), masVendidos: e.masVendidos(5) });
+});
+
 // ---- Promocion "El Buen Fin llego antes" (/buen-fin) ----
 router.get('/api/buen-fin/resumen', requireAdmin, (req, res) => {
   const contenido = store.getContent();

@@ -187,6 +187,23 @@ src="https://www.facebook.com/tr?id=1302735011542499&ev=PageView&noscript=1"
     </div>
   </section>
 
+  <!-- Paquetes por tema (p. ej. Navidad) -->
+  <section id="bloquePaquetes" class="mx-auto hidden max-w-5xl px-5 pt-4"></section>
+
+  <!-- Los mas vendidos -->
+  <section id="bloqueVendidos" class="mx-auto hidden max-w-5xl px-5 pt-10">
+    <h2 class="font-display text-2xl text-vino sm:text-3xl">Los más vendidos</h2>
+    <p class="mt-1 text-sm text-carbon/60">Los que más se llevan nuestros compradores. Llévate los <span class="tamano">5</span> por $<span class="precioPaquete">500</span>.</p>
+    <div id="gridVendidos" class="mt-4 grid grid-cols-5 gap-2 sm:gap-4"></div>
+    <button type="button" id="btnVendidos" class="boton-vivo mt-4 w-full rounded-full bg-vino py-3.5 font-ui text-[12px] font-700 uppercase tracking-wider text-crema sm:w-auto sm:px-8">Quiero los más vendidos</button>
+  </section>
+
+  <!-- Opiniones de compradores -->
+  <section id="bloqueOpiniones" class="mx-auto hidden max-w-5xl px-5 pt-10">
+    <h2 class="font-display text-2xl text-vino sm:text-3xl">Lo que dicen quienes ya los compraron</h2>
+    <div id="gridOpiniones" class="mt-4 flex snap-x gap-3 overflow-x-auto pb-2"></div>
+  </section>
+
   <!-- Catalogo -->
   <section id="catalogo" class="mx-auto max-w-5xl scroll-mt-4 px-5 pt-10">
     <h2 class="font-display text-2xl text-vino sm:text-3xl">Elige tus eBooks</h2>
@@ -294,6 +311,22 @@ src="https://www.facebook.com/tr?id=1302735011542499&ev=PageView&noscript=1"
   </div>
 </div>
 
+<!-- Muestra de un eBook -->
+<div id="modalMuestra" class="fixed inset-0 z-50 hidden items-end justify-center bg-carbon/70 p-0 sm:items-center sm:p-4">
+  <div class="max-h-[94vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white p-5 sm:rounded-3xl" role="dialog" aria-modal="true" aria-labelledby="tituloMuestra">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="font-ui text-[10px] font-700 uppercase tracking-[.22em] text-morado">Muestra del eBook</p>
+        <h2 id="tituloMuestra" class="font-display text-2xl leading-tight text-vino"></h2>
+      </div>
+      <button type="button" id="btnCerrarMuestra" aria-label="Cerrar" class="grid h-8 w-8 shrink-0 place-items-center rounded-full text-carbon/50 hover:bg-vino/10">✕</button>
+    </div>
+    <div id="paginasMuestra" class="mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2"></div>
+    <p class="mt-1 text-center text-[12px] text-carbon/50">Desliza para ver más páginas · el eBook completo trae más de 50 recetas</p>
+    <button type="button" id="btnMuestraQuiero" class="boton-vivo mt-4 w-full rounded-full bg-flama py-4 font-ui text-[13px] font-700 uppercase tracking-wider text-carbon"></button>
+  </div>
+</div>
+
 <div id="avisoError" class="fixed inset-x-4 top-4 z-50 hidden rounded-2xl bg-red-50 p-4 text-sm text-red-800 shadow-xl ring-1 ring-red-200">El pago no se completó. Tus eBooks siguen elegidos: puedes intentarlo de nuevo.</div>
 
 <script>
@@ -388,11 +421,123 @@ function pintarGrid(){
         </div>
         <div class="flex flex-1 flex-col gap-2 p-3">
           <div class="mt-auto flex items-baseline gap-2">${PROMO.precioUno < normal ? `<span class="text-[12px] text-carbon/45 line-through">$${pesos(normal)}</span>` : ''}<span class="font-precio text-2xl leading-none text-rojo">$${pesos(PROMO.precioUno)}</span></div>
+          ${(e.muestras || []).length ? `<button type="button" data-muestra="${e.id}" class="rounded-full border border-vino/20 py-2 font-ui text-[11px] font-700 uppercase tracking-wider text-vino hover:border-vino">👀 Ver muestra</button>` : ''}
           <button type="button" data-id="${e.id}" class="rounded-full py-2.5 font-ui text-[11px] font-700 uppercase tracking-wider transition ${sel ? 'bg-flama text-carbon' : 'bg-vino text-crema hover:bg-morado'}">${sel ? 'Elegido ✓' : 'Lo quiero'}</button>
         </div>
       </article>`;
   }).join('');
   document.querySelectorAll('#grid button[data-id]').forEach(b => b.addEventListener('click', () => alternar(Number(b.dataset.id))));
+  document.querySelectorAll('#grid button[data-muestra]').forEach(b => b.addEventListener('click', () => abrirMuestra(Number(b.dataset.muestra))));
+}
+
+/* ---------- Embudo: en que paso se va la gente (uno de cada paso por visita) ---------- */
+function paso(nombre){
+  try{
+    const k = 'eligePaso_' + nombre;
+    if(sessionStorage.getItem(k)) return;
+    sessionStorage.setItem(k, '1');
+  }catch(e){}
+  try{ fetch('/api/elige-ebooks/evento', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paso: nombre }), keepalive: true }); }catch(e){}
+}
+
+/* ---------- Muestra ---------- */
+let MUESTRA = null;
+function pintarBotonMuestra(){
+  if(!MUESTRA) return;
+  const sel = ELEGIDOS.has(MUESTRA);
+  const b = document.getElementById('btnMuestraQuiero');
+  b.textContent = sel ? 'Elegido ✓ · seguir eligiendo' : `Lo quiero · $${pesos(PROMO.precioUno)}`;
+}
+function abrirMuestra(id){
+  const e = PROMO.ebooks.find(x => x.id === id);
+  if(!e) return;
+  MUESTRA = id;
+  document.getElementById('tituloMuestra').textContent = e.titulo;
+  document.getElementById('paginasMuestra').innerHTML = (e.muestras || []).map((src, i) => `
+    <img src="${escapeHtml(src)}" alt="Página ${i + 1} de muestra de ${escapeHtml(e.titulo)}" loading="lazy" class="w-[78%] shrink-0 snap-center rounded-xl bg-crema shadow ring-1 ring-vino/10 sm:w-[46%]">`).join('');
+  pintarBotonMuestra();
+  const m = document.getElementById('modalMuestra');
+  m.classList.remove('hidden'); m.classList.add('flex');
+  paso('muestra');
+  if(typeof fbq === 'function') fbq('track', 'ViewContent', { content_ids: [String(id)], content_name: e.titulo, content_type: 'product', value: PROMO.precioUno, currency: 'MXN' });
+}
+function cerrarMuestra(){
+  const m = document.getElementById('modalMuestra');
+  m.classList.add('hidden'); m.classList.remove('flex');
+  MUESTRA = null;
+}
+document.getElementById('btnCerrarMuestra').addEventListener('click', cerrarMuestra);
+document.getElementById('modalMuestra').addEventListener('click', (e) => { if(e.target.id === 'modalMuestra') cerrarMuestra(); });
+document.getElementById('btnMuestraQuiero').addEventListener('click', () => {
+  if(!ELEGIDOS.has(MUESTRA)) alternar(MUESTRA);
+  cerrarMuestra();
+});
+
+/* ---------- Agregar varios de un jalon (paquete por tema o mas vendidos) ---------- */
+function agregarVarios(ids, nombre){
+  const nuevos = ids.filter(id => !ELEGIDOS.has(id));
+  ids.forEach(id => ELEGIDOS.add(id));
+  guardarSeleccion();
+  pintarGrid();
+  pintarBarra();
+  pintarExtras();
+  if(nuevos.length){
+    paso('elige');
+    if(typeof fbq === 'function') fbq('track', 'AddToCart', { content_ids: nuevos.map(String), content_name: nombre, value: totalPara(ELEGIDOS.size), currency: 'MXN' });
+  }
+}
+
+function miniPortada(e){
+  return `<div class="relative overflow-hidden rounded-xl bg-vino ring-1 ring-vino/10 ${ELEGIDOS.has(e.id) ? 'ring-2 ring-flama' : ''}">
+    <div class="aspect-[3/4]">${e.imagen ? `<img src="${escapeHtml(e.imagen)}" alt="${escapeHtml(e.titulo)}" loading="lazy" class="h-full w-full object-cover">` : ''}</div>
+    <p class="line-clamp-2 bg-vino px-1.5 py-1.5 text-center font-display text-[11px] leading-tight text-crema sm:text-[13px]">${escapeHtml(e.titulo)}</p>
+    ${ELEGIDOS.has(e.id) ? '<span class="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-flama text-xs font-800 text-carbon">✓</span>' : ''}
+  </div>`;
+}
+
+function pintarExtras(){
+  const porId = new Map(PROMO.ebooks.map(e => [e.id, e]));
+  // Paquetes por tema
+  const paqs = (PROMO.paquetes || []).map(p => ({ ...p, libros: p.ids.map(id => porId.get(id)).filter(Boolean) })).filter(p => p.libros.length >= 2);
+  const bp = document.getElementById('bloquePaquetes');
+  bp.classList.toggle('hidden', !paqs.length);
+  bp.innerHTML = paqs.map((p, i) => {
+    const n = p.libros.length;
+    const todos = p.libros.every(e => ELEGIDOS.has(e.id));
+    const hasta = p.hasta ? new Date(p.hasta).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', timeZone: 'America/Mexico_City' }) : '';
+    return `<div class="mt-4 rounded-2xl bg-carbon p-5 text-crema">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="font-ui text-[10px] font-700 uppercase tracking-[.2em] text-flama">🎄 Paquete de temporada${hasta ? ` · hasta el ${escapeHtml(hasta)}` : ''}</p>
+          <p class="mt-1 font-display text-xl leading-tight">${escapeHtml(p.nombre)}: ${n} eBooks por $${pesos(totalPara(n))}</p>
+          <p class="text-[12px] text-crema/70">${escapeHtml(p.texto)} Antes $${pesos(n * PROMO.normal.precioUno)} · <strong class="text-flama">ahorras $${pesos(n * PROMO.normal.precioUno - totalPara(n))}</strong></p>
+        </div>
+        <button type="button" data-paquete="${i}" class="boton-vivo rounded-full ${todos ? 'bg-crema/15 text-crema' : 'bg-flama text-carbon'} px-6 py-3 font-ui text-[12px] font-700 uppercase tracking-wider">${todos ? 'Elegido ✓' : 'Lo quiero'}</button>
+      </div>
+      <div class="mt-4 grid grid-cols-5 gap-2">${p.libros.map(miniPortada).join('')}</div>
+    </div>`;
+  }).join('');
+  bp.querySelectorAll('button[data-paquete]').forEach(b => b.addEventListener('click', () => { const p = paqs[Number(b.dataset.paquete)]; agregarVarios(p.libros.map(e => e.id), p.nombre); document.getElementById('barra').scrollIntoView({ block: 'end' }); }));
+
+  // Mas vendidos
+  const vend = (PROMO.masVendidos || []).map(id => porId.get(id)).filter(Boolean);
+  const bv = document.getElementById('bloqueVendidos');
+  bv.classList.toggle('hidden', vend.length < 3);
+  document.getElementById('gridVendidos').innerHTML = vend.map(miniPortada).join('');
+  const todosVend = vend.length && vend.every(e => ELEGIDOS.has(e.id));
+  const btnV = document.getElementById('btnVendidos');
+  btnV.textContent = todosVend ? 'Elegidos ✓' : `Quiero los ${vend.length} más vendidos · $${pesos(totalPara(vend.length))}`;
+  btnV.onclick = () => agregarVarios(vend.map(e => e.id), 'Los más vendidos');
+
+  // Opiniones
+  const ops = PROMO.opiniones || [];
+  document.getElementById('bloqueOpiniones').classList.toggle('hidden', !ops.length);
+  document.getElementById('gridOpiniones').innerHTML = ops.map(o => `
+    <figure class="w-[82%] shrink-0 snap-start rounded-2xl bg-white p-4 ring-1 ring-vino/10 sm:w-[31%]">
+      <p class="text-flama">★★★★★</p>
+      <blockquote class="mt-1 text-sm text-carbon/80">«${escapeHtml(o.texto)}»</blockquote>
+      ${o.nombre ? `<figcaption class="mt-2 font-ui text-[11px] font-700 uppercase tracking-wider text-vino">${escapeHtml(o.nombre)}</figcaption>` : ''}
+    </figure>`).join('');
 }
 
 function alternar(id){
@@ -400,12 +545,15 @@ function alternar(id){
     ELEGIDOS.delete(id);
   }else{
     ELEGIDOS.add(id);
+    paso('elige');
     const e = PROMO.ebooks.find(x => x.id === id);
     if(typeof fbq === 'function') fbq('track', 'AddToCart', { content_ids: [String(id)], content_name: e ? e.titulo : '', value: PROMO.precioUno, currency: 'MXN' });
   }
   guardarSeleccion();
   pintarGrid();
   pintarBarra();
+  pintarExtras();
+  pintarBotonMuestra();
 }
 
 function pintarTodo(){
@@ -429,6 +577,7 @@ document.getElementById('btnTodo').addEventListener('click', () => {
   guardarSeleccion();
   pintarGrid();
   pintarBarra();
+  pintarExtras();
   if(typeof fbq === 'function') fbq('track', 'AddToCart', { content_name: 'Todos los eBooks (Elige tus eBooks)', value: totalPara(ELEGIDOS.size), currency: 'MXN' });
   document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
 });
@@ -483,6 +632,7 @@ function abrirPago(){
   const modal = document.getElementById('modalPago');
   modal.classList.remove('hidden');
   modal.classList.add('flex');
+  paso('comprar');
   if(typeof fbq === 'function') fbq('track', 'InitiateCheckout', { value: totalPara(n), currency: 'MXN', num_items: n, content_ids: [...ELEGIDOS].map(String) });
 }
 function cerrarPago(){
@@ -507,6 +657,7 @@ document.getElementById('formPago').addEventListener('submit', async (e) => {
   const btn = document.getElementById('btnPagar');
   err.classList.add('hidden');
   btn.disabled = true;
+  paso('pagar');
   document.getElementById('spinnerPago').classList.remove('hidden');
   try{
     const res = await fetch('/api/checkout/elige-ebooks', {
@@ -543,6 +694,7 @@ document.getElementById('formPago').addEventListener('submit', async (e) => {
     PROMO = null;
   }
   if(!PROMO || !PROMO.abierta){ mostrarTerminada(); return; }
+  paso('visita');
 
   document.querySelectorAll('.precioUno').forEach(el => el.textContent = pesos(PROMO.precioUno));
   document.querySelectorAll('.precioPaquete').forEach(el => el.textContent = pesos(PROMO.precioPaquete));
@@ -605,6 +757,7 @@ document.getElementById('formPago').addEventListener('submit', async (e) => {
   pintarFiltros();
   pintarGrid();
   pintarTodo();
+  pintarExtras();
   pintarBarra();
   if(typeof fbq === 'function') fbq('track', 'ViewContent', { content_name: 'Elige tus eBooks' });
 })();
