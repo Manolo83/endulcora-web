@@ -2349,6 +2349,8 @@ function sincronizarEtiquetasClaseGratis(data) {
   return cambio;
 }
 
+const ALCALDIAS_CDMX = ['Álvaro Obregón', 'Azcapotzalco', 'Benito Juárez', 'Coyoacán', 'Cuajimalpa', 'Cuauhtémoc', 'Gustavo A. Madero', 'Iztacalco', 'Iztapalapa', 'Magdalena Contreras', 'Miguel Hidalgo', 'Milpa Alta', 'Tláhuac', 'Tlalpan', 'Venustiano Carranza', 'Xochimilco'];
+
 function upsertContactoCampana(data, { email, nombre, telefono, etiquetas }) {
   const correo = String(email || '').trim().toLowerCase();
   if (!correo || !correo.includes('@')) return null;
@@ -4468,6 +4470,122 @@ module.exports = {
   // Instituto Justo, Levent, Endulcora y lo que venga despues.
   getRegistrosQr() {
     return [...load().registrosQr].sort((a, b) => b.id - a.id);
+  },
+  // ---- Perfil de cliente 360 (dic 2026): preguntas opcionales de los
+  // formularios (alcaldia, para que cocina, cumpleanos) y origen (utm),
+  // guardadas por correo en data.perfilesClientes. Ver getFichaCliente.
+  guardarPerfilCliente({ correo, alcaldia, motivo, cumpleDia, cumpleMes, origen, formulario }) {
+    const email = String(correo || '').trim().toLowerCase();
+    if (!email || !email.includes('@')) return null;
+    const data = load();
+    if (!data.perfilesClientes || typeof data.perfilesClientes !== 'object') data.perfilesClientes = {};
+    const p = data.perfilesClientes[email] || { creadoEn: new Date().toISOString(), formularios: [] };
+    const txt = (v, n) => String(v || '').trim().slice(0, n);
+    if (txt(alcaldia, 80)) p.alcaldia = txt(alcaldia, 80);
+    if (['gusto', 'vender', 'negocio'].includes(motivo)) p.motivo = motivo;
+    const d = Number(cumpleDia); const m = Number(cumpleMes);
+    if (d >= 1 && d <= 31 && m >= 1 && m <= 12) { p.cumpleDia = d; p.cumpleMes = m; }
+    if (origen && typeof origen === 'object') {
+      const o = {};
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ref', 'landing'].forEach((k) => { if (origen[k]) o[k] = txt(origen[k], 120); });
+      if (origen.fbclid) o.fbclid = true;
+      if (Object.keys(o).length && !p.primerOrigen) p.primerOrigen = o;
+      if (Object.keys(o).length) p.ultimoOrigen = o;
+    }
+    const f = txt(formulario, 40);
+    if (f && !p.formularios.includes(f)) p.formularios.push(f);
+    p.actualizadoEn = new Date().toISOString();
+    data.perfilesClientes[email] = p;
+    save(data);
+    return p;
+  },
+  // Ficha 360: junta en una sola vista todo lo que la persona ha hecho.
+  getFichaCliente(correo) {
+    const email = String(correo || '').trim().toLowerCase();
+    if (!email) return null;
+    const data = load();
+    const eq = (v) => String(v || '').trim().toLowerCase() === email;
+    const contacto = (data.contactosCampana || []).find((c) => eq(c.email)) || null;
+    const pedidos = (data.orders || []).filter((o) => eq(o.email)).map((o) => ({ id: o.id, estado: o.estado, total: o.total, items: (o.items || []).map((i) => i.title || i.nombre || i.slug || i.id), origen: require('./origenTrafico').origenDe(o).etiqueta, fecha: o.createdAt }));
+    const talleres = (data.inscripcionesTaller || []).filter((i) => eq(i.correo)).map((i) => ({ id: i.id, taller: i.taller, fecha: i.fecha, sede: i.sede, estadoPago: i.estadoPago, montoPagado: i.montoPagado, asistio: i.asistio, comoSeEntero: i.comoSeEntero, origen: require('./origenTrafico').origenDe(i).etiqueta, alta: i.createdAt }));
+    const membresia = (data.membresiaPagos || []).filter((m) => eq(m.email)).map((m) => ({ fecha: m.createdAt, monto: m.monto || m.amount || null, estado: m.estado || m.status || null }));
+    const clasesGratis = [...(data.registrosClaseGratis || []), ...(data.registrosVideoEnVivo || [])].filter((r) => eq(r.correo)).map((r) => ({ fecha: r.fecha, interesTemas: r.interesTemas, estado: r.estado, alta: r.createdAt }));
+    const aprobado = (e) => ['aprobado', 'pagado', 'approved'].includes(String(e || '').toLowerCase());
+    const gastado = pedidos.filter((p) => aprobado(p.estado)).reduce((s, p) => s + (Number(p.total) || 0), 0)
+      + talleres.reduce((s, t) => s + (Number(t.montoPagado) || 0), 0)
+      + membresia.reduce((s, m) => s + (Number(m.monto) || 0), 0);
+    let perfil = (data.perfilesClientes || {})[email] || null;
+    const ins = (data.inscripcionesTaller || []).find((i) => eq(i.correo) && i.cumpleMes);
+    if (ins && !(perfil && perfil.cumpleMes)) perfil = { ...(perfil || {}), cumpleDia: ins.cumpleDia, cumpleMes: ins.cumpleMes };
+    return { email, contacto, perfil, resumen: { gastado, compras: pedidos.filter((p) => aprobado(p.estado)).length, talleres: talleres.length, clasesGratis: clasesGratis.length, mesesMembresia: membresia.length }, pedidos, talleres, membresia, clasesGratis };
+  },
+  // Listas segmentadas para la ficha 360: junta todos los correos conocidos
+  // (contactos de campanas + inscritos + pedidos + perfiles) y filtra.
+  getClientes360({ q, motivo, alcaldia, cumple, compro, limite } = {}) {
+    const data = load();
+    const por = new Map();
+    const tomar = (correo, nombre, tel) => {
+      const e = String(correo || '').trim().toLowerCase();
+      if (!e || !e.includes('@')) return null;
+      if (!por.has(e)) por.set(e, { email: e, nombre: '', telefono: '', gastado: 0, compras: 0, talleres: 0, perfil: null, alta: null });
+      const c = por.get(e);
+      if (nombre && !c.nombre) c.nombre = String(nombre).trim();
+      if (tel && !c.telefono) c.telefono = String(tel).trim();
+      return c;
+    };
+    (data.contactosCampana || []).forEach((k) => { const c = tomar(k.email, k.nombre, k.telefono); if (c) c.alta = k.createdAt; });
+    (data.inscripcionesTaller || []).forEach((i) => {
+      const c = tomar(i.correo, i.nombre, i.whatsapp || i.telefono); if (!c) return;
+      c.talleres += 1; c.gastado += Number(i.montoPagado) || 0;
+      if (i.cumpleMes && !c.cumpleMes) { c.cumpleDia = i.cumpleDia; c.cumpleMes = i.cumpleMes; }
+    });
+    (data.orders || []).forEach((o) => {
+      if (o.estado !== 'aprobado') return;
+      const c = tomar(o.email, '', o.telefono); if (!c) return;
+      c.compras += 1; c.gastado += Number(o.total) || 0;
+    });
+    (data.membresiaPagos || []).forEach((m) => {
+      if (m.estado && m.estado !== 'aprobado') return;
+      const c = tomar(m.email, m.nombre); if (c) c.gastado += Number(m.monto) || 0;
+    });
+    Object.entries(data.perfilesClientes || {}).forEach(([e, p]) => {
+      const c = tomar(e); if (!c) return;
+      c.perfil = p;
+      if (p.cumpleMes) { c.cumpleDia = p.cumpleDia; c.cumpleMes = p.cumpleMes; }
+    });
+    const hoy = new Date(Date.now() - 6 * 3600 * 1000);
+    const enDias = (d, m, dias) => {
+      if (!d || !m) return false;
+      for (let k = 0; k < dias; k += 1) {
+        const f = new Date(hoy.getTime() + k * 86400000);
+        if (f.getUTCDate() === Number(d) && f.getUTCMonth() + 1 === Number(m)) return true;
+      }
+      return false;
+    };
+    const txt = String(q || '').trim().toLowerCase();
+    const alc = String(alcaldia || '').trim().toLowerCase();
+    let lista = [...por.values()].filter((c) => {
+      if (txt && !(`${c.email} ${c.nombre} ${c.telefono}`.toLowerCase().includes(txt))) return false;
+      if (motivo && !(c.perfil && c.perfil.motivo === motivo)) return false;
+      if (alc === 'cdmx') {
+        const t = String(c.telefono).replace(/\D/g, '').slice(-10);
+        const esCdmx = /^5[56]/.test(t) || (c.perfil && ALCALDIAS_CDMX.includes(c.perfil.alcaldia));
+        if (!esCdmx) return false;
+      } else if (alc && !(c.perfil && String(c.perfil.alcaldia || '').toLowerCase().includes(alc))) return false;
+      if (cumple === 'semana' && !enDias(c.cumpleDia, c.cumpleMes, 7)) return false;
+      if (cumple === 'mes' && Number(c.cumpleMes) !== hoy.getUTCMonth() + 1) return false;
+      if (compro === 'si' && !c.gastado) return false;
+      if (compro === 'no' && c.gastado) return false;
+      return true;
+    });
+    const total = lista.length;
+    lista.sort((a, b) => b.gastado - a.gastado || String(b.alta || '').localeCompare(String(a.alta || '')));
+    lista = lista.slice(0, Math.min(Number(limite) || 200, 5000)).map((c) => ({
+      email: c.email, nombre: c.nombre, telefono: c.telefono, gastado: c.gastado, compras: c.compras, talleres: c.talleres,
+      alcaldia: (c.perfil && c.perfil.alcaldia) || '', motivo: (c.perfil && c.perfil.motivo) || '',
+      cumple: c.cumpleMes ? `${c.cumpleDia}/${c.cumpleMes}` : '',
+    }));
+    return { total, lista };
   },
   addRegistroQr({ nombre, whatsapp, correo, marcaInteres, aceptaPromociones, aceptaAvisoPrivacidad }) {
     const data = load();

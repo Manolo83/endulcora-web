@@ -125,7 +125,7 @@ body { background: #FBF4E9; }
   <div id="bloqueRegistroVideoLive" class="hidden mx-auto max-w-md rounded-3xl bg-white p-6 ring-1 ring-vino/10 sm:p-8">
     <p class="font-ui text-[11px] font-700 uppercase tracking-widest text-vino">Regístrate para ver la clase de hoy</p>
     <p class="mt-1 text-xs text-carbon/50">Es gratis, solo necesitamos estos datos.</p>
-    <form id="formRegistroVideoLive" class="mt-4 grid gap-3">
+    <form data-perfil-cliente="en-vivo" id="formRegistroVideoLive" class="mt-4 grid gap-3">
       <input id="videoLiveNombre" name="nombre" type="text" required autocomplete="name" placeholder="Tu nombre completo" class="w-full rounded-xl border border-vino/15 bg-crema/60 px-4 py-2.5 text-sm">
       <input id="videoLiveWhatsapp" name="whatsapp" type="tel" required autocomplete="tel" placeholder="Tu WhatsApp" class="w-full rounded-xl border border-vino/15 bg-crema/60 px-4 py-2.5 text-sm">
       <input id="videoLiveCorreo" name="correo" type="email" required autocomplete="email" placeholder="Tu correo" class="w-full rounded-xl border border-vino/15 bg-crema/60 px-4 py-2.5 text-sm">
@@ -1318,5 +1318,6 @@ async function comprarProductoLive(id, btn){
 
 cargarCatalogoLive();
 </script>
+<script src="/perfil-cliente.js" defer></script>
 </body>
 </html>

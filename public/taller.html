@@ -180,7 +180,7 @@ body { background: #FBF4E9; }
           Este taller ya está agotado. Elige otra fecha en el calendario o escríbenos para la lista de espera.
         </div>
 
-        <form id="formCompraTaller" class="mt-5 grid gap-3">
+        <form data-perfil-cliente="compra-taller" id="formCompraTaller" class="mt-5 grid gap-3">
           <input id="tNombre" name="nombre" type="text" required autocomplete="name" placeholder="Tu nombre completo" class="w-full rounded-xl border border-vino/15 bg-crema/60 px-4 py-2.5 text-sm">
           <input id="tWhatsapp" name="whatsapp" type="tel" required autocomplete="tel" placeholder="Tu WhatsApp" class="w-full rounded-xl border border-vino/15 bg-crema/60 px-4 py-2.5 text-sm">
           <input id="tCorreo" name="correo" type="email" required autocomplete="email" placeholder="Tu correo" class="w-full rounded-xl border border-vino/15 bg-crema/60 px-4 py-2.5 text-sm">
@@ -616,5 +616,6 @@ document.getElementById('formCompraTaller').addEventListener('submit', async (e)
 
 cargarTaller();
 </script>
+<script src="/perfil-cliente.js" defer></script>
 </body>
 </html>
