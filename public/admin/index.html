@@ -34,6 +34,14 @@
     0%, 100% { box-shadow: 0 0 0 0 rgba(245,166,35,0); }
     30% { box-shadow: 0 0 0 6px rgba(245,166,35,.45); }
   }
+  /* ---- Panel reorganizado: menú lateral + una sección a la vez ---- */
+  #vistaDashboard main > section[id^="seccion"].admin-oculta { display: none; }
+  #vistaDashboard .admin-chevron { display: none; }
+  #vistaDashboard .admin-seccion-toggle { cursor: default; }
+  #vistaDashboard .admin-seccion-toggle:hover { opacity: 1; }
+  .admin-lateral a.activo { background: rgba(255,255,255,.16); color: #fff; font-weight: 700; }
+  .admin-barra a.activo { color: #4E1454; font-weight: 700; }
+  .admin-lateral::-webkit-scrollbar { width: 6px; } .admin-lateral::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius: 9px; }
 </style>
 </head>
 <body class="font-cuerpo text-carbon antialiased">
@@ -58,72 +66,86 @@
 </section>
 
 <!-- ---------- DASHBOARD ---------- -->
-<section id="vistaDashboard" class="hidden min-h-screen">
+<section id="vistaDashboard" class="hidden min-h-screen lg:pl-64">
+  <div id="adminFondoMenu" class="fixed inset-0 z-30 hidden bg-carbon/50 lg:hidden"></div>
+  <nav id="adminNav" class="admin-lateral fixed inset-y-0 left-0 z-40 w-64 -translate-x-full overflow-y-auto bg-vino px-3 pb-24 pt-5 font-cuerpo transition-transform lg:translate-x-0 lg:pb-6">
+    <div class="mb-3 flex items-center justify-between px-3">
+      <div><p class="font-titulo text-[11px] tracking-[.34em] text-crema/60">ENDULCORA</p><p class="font-titulo text-xl tracking-wide text-crema">Panel</p></div>
+      <button type="button" id="adminCerrarMenu" class="text-2xl text-crema/70 lg:hidden" aria-label="Cerrar menú">×</button>
+    </div>
+    <a href="#seccionInicio" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">🏠 Inicio</a><p class="mt-5 mb-1 px-3 font-ui text-[10px] font-700 uppercase tracking-[.2em] text-crema/45">Vender</p><a href="#seccionVentas" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">💳 Ventas y pedidos</a><a href="#seccionInscripcionesTaller" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">🎟️ Inscripciones<span class="globoSinCapturar hidden rounded-full bg-red-500 px-2 py-0.5 font-ui text-[10px] font-700 text-white"></span></a><a href="#seccionClientes" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">👥 Clientes</a><a href="#seccionFicha360" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">🧭 Ficha 360°</a><a href="#seccionMembresia" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">⭐ Membresía</a><p class="mt-5 mb-1 px-3 font-ui text-[10px] font-700 uppercase tracking-[.2em] text-crema/45">Clases</p><a href="#seccionCalendario" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">📅 Calendario de talleres</a><a href="#seccionMasterclasses" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">🎓 Masterclasses</a><a href="#seccionClaseGratis" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">🎁 Clase gratis</a><a href="#seccionVideoEnVivo" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">🎥 Video en vivo</a><a href="#seccionRegistrosQr" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">🔳 QR de registro</a><a href="#seccionCalculadoraInsumos" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">🧮 Calculadora de insumos</a><p class="mt-5 mb-1 px-3 font-ui text-[10px] font-700 uppercase tracking-[.2em] text-crema/45">Catálogo</p><a href="#seccionProductos" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">📚 eBooks y productos</a><a href="#seccionApartadosEbooks" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">🗂️ Apartados de eBooks</a><a href="#seccionMedicionEbooks" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">📊 Medición de eBooks</a><p class="mt-5 mb-1 px-3 font-ui text-[10px] font-700 uppercase tracking-[.2em] text-crema/45">Marketing</p><a href="#seccionCampanas" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">✉️ Campañas de correo</a><a href="#seccionPromociones" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">🏷️ Promociones</a><a href="#seccionNotificaciones" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">📲 Notificaciones de la app</a><a href="#seccionAnuncios" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">📣 Anuncios</a><a href="#seccionResenas" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">💬 Reseñas</a><a href="#seccionSuscriptores" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">📰 Suscriptores</a><p class="mt-5 mb-1 px-3 font-ui text-[10px] font-700 uppercase tracking-[.2em] text-crema/45">Sitio web</p><a href="#seccionContenido" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">🖼️ Portada y textos</a><a href="#seccionVistaPrevia" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">👁️ Vista previa</a><a href="#seccionLegales" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13.5px] text-crema/85 hover:bg-white/10 hover:text-white">⚖️ Legales</a>
+  </nav>
+
   <header class="sticky top-0 z-10 border-b border-vino/10 bg-white/90 backdrop-blur">
-    <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-      <div>
-        <p class="font-titulo text-[11px] tracking-[.34em] text-morado">ENDULCORA</p>
-        <h1 class="font-titulo text-2xl tracking-wide text-vino">Panel de administración</h1>
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3">
+      <div class="flex items-center gap-3">
+        <button type="button" id="adminAbrirMenu" class="rounded-full px-2 text-2xl text-vino lg:hidden" aria-label="Abrir menú">☰</button>
+        <h1 id="adminTituloSeccion" class="font-titulo text-xl tracking-wide text-vino">Inicio</h1>
       </div>
       <div class="flex items-center gap-3">
         <a href="/" target="_blank" class="rounded-full border border-vino/20 px-4 py-2 font-ui text-[12px] font-600 uppercase tracking-wider text-vino hover:border-vino transition">Ver sitio</a>
         <button id="btnLogout" class="rounded-full bg-carbon px-4 py-2 font-ui text-[12px] font-600 uppercase tracking-wider text-crema hover:bg-vino transition">Salir</button>
       </div>
     </div>
-    <div class="mx-auto max-w-6xl px-5 pb-4">
+    <div class="mx-auto max-w-6xl px-5 pb-3">
       <div class="relative">
         <input id="adminBuscador" type="text" autocomplete="off" placeholder="Buscar un campo o sección… (ej. “whatsapp”, “tope”)"
           class="w-full rounded-full border border-vino/15 bg-crema/60 px-5 py-2.5 font-cuerpo text-sm text-carbon placeholder:text-carbon/40 focus:border-vino/40 focus:outline-none">
         <div id="adminBuscadorResultados" class="absolute left-0 right-0 top-full z-30 mt-2 hidden max-h-96 overflow-y-auto rounded-2xl bg-white p-2 text-left shadow-2xl ring-1 ring-vino/10"></div>
       </div>
     </div>
-    <nav id="adminNav" class="mx-auto flex max-w-6xl flex-wrap gap-2 px-5 pb-4 font-ui text-[12px] font-600 uppercase tracking-wider text-vino/70">
-      <div class="admin-nav-grupo relative">
-        <button type="button" class="admin-nav-grupo-btn flex items-center gap-1 rounded-full px-3 py-1.5 hover:bg-vino/10 hover:text-vino transition">Sitio <span class="admin-chevron-grupo">▾</span></button>
-        <div class="admin-nav-grupo-panel absolute left-0 top-full z-20 mt-2 hidden w-56 flex flex-col gap-1 rounded-2xl bg-white p-2 normal-case tracking-normal shadow-2xl ring-1 ring-vino/10">
-          <a href="#seccionVistaPrevia" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Vista previa</a>
-          <a href="#seccionContenido" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Contenido general</a>
-          <a href="#seccionProductos" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Productos</a>
-          <a href="#seccionLegales" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Legales</a>
-        </div>
-      </div>
-      <div class="admin-nav-grupo relative">
-        <button type="button" class="admin-nav-grupo-btn flex items-center gap-1 rounded-full px-3 py-1.5 hover:bg-vino/10 hover:text-vino transition">Ventas y clientes <span class="admin-chevron-grupo">▾</span></button>
-        <div class="admin-nav-grupo-panel absolute left-0 top-full z-20 mt-2 hidden w-56 flex flex-col gap-1 rounded-2xl bg-white p-2 normal-case tracking-normal shadow-2xl ring-1 ring-vino/10">
-          <a href="#seccionVentas" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Ventas</a>
-          <a href="#seccionClientes" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Clientes</a>
-          <a href="#seccionFicha360" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Ficha 360°</a>
-          <a href="#seccionMembresia" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Membresía</a>
-          <a href="#seccionApartadosEbooks" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Apartados de eBooks</a>
-        </div>
-      </div>
-      <div class="admin-nav-grupo relative">
-        <button type="button" class="admin-nav-grupo-btn flex items-center gap-1 rounded-full px-3 py-1.5 hover:bg-vino/10 hover:text-vino transition">Clases y talleres <span class="admin-chevron-grupo">▾</span></button>
-        <div class="admin-nav-grupo-panel absolute left-0 top-full z-20 mt-2 hidden w-56 flex flex-col gap-1 rounded-2xl bg-white p-2 normal-case tracking-normal shadow-2xl ring-1 ring-vino/10">
-          <a href="#seccionCalendario" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Calendario</a>
-          <a href="#seccionInscripcionesTaller" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Inscripciones a talleres <span class="globoSinCapturar hidden ml-1 rounded-full bg-red-600 px-2 py-0.5 font-ui text-[10px] font-700 text-white"></span></a>
-          <a href="#seccionCalculadoraInsumos" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Calculadora de insumos</a>
-          <a href="#seccionMasterclasses" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Masterclasses</a>
-          <a href="#seccionClaseGratis" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Clase gratis</a>
-          <a href="#seccionVideoEnVivo" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Video en vivo</a>
-          <a href="#seccionRegistrosQr" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">QR de registro</a>
-        </div>
-      </div>
-      <div class="admin-nav-grupo relative">
-        <button type="button" class="admin-nav-grupo-btn flex items-center gap-1 rounded-full px-3 py-1.5 hover:bg-vino/10 hover:text-vino transition">Marketing <span class="admin-chevron-grupo">▾</span></button>
-        <div class="admin-nav-grupo-panel absolute left-0 top-full z-20 mt-2 hidden w-56 flex flex-col gap-1 rounded-2xl bg-white p-2 normal-case tracking-normal shadow-2xl ring-1 ring-vino/10">
-          <a href="#seccionCampanas" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Campañas de correo</a>
-          <a href="#seccionNotificaciones" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">📲 Notificaciones de la app</a>
-          <a href="#seccionAnuncios" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Anuncios</a>
-          <a href="#seccionResenas" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Reseñas</a>
-          <a href="#seccionSuscriptores" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Suscriptores</a>
-        </div>
-      </div>
-    </nav>
   </header>
 
-  <main class="mx-auto max-w-6xl px-5 py-10">
+  <main class="mx-auto max-w-6xl px-5 pb-28 pt-8 lg:pb-10">
     <div id="toast" class="fixed bottom-6 left-1/2 z-50 hidden -translate-x-1/2 rounded-full bg-vino px-6 py-3 font-ui text-sm text-crema shadow-xl"></div>
+
+    <!-- INICIO (resumen del dia) -->
+    <section id="seccionInicio" class="scroll-mt-32 mb-14">
+      <h2 class="font-titulo text-2xl tracking-wide text-vino">Hola, esto es lo de hoy</h2>
+      <p id="inicioFecha" class="mt-1 text-sm text-carbon/60">Resumen del día y lo que necesita atención.</p>
+      <div>
+        <div id="inicioKpis" class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4"></div>
+        <div class="mt-4 grid gap-4 lg:grid-cols-5">
+          <div class="rounded-2xl bg-white p-5 ring-1 ring-vino/10 lg:col-span-3">
+            <h3 class="font-ui text-sm font-700 uppercase tracking-wider text-vino">Pendientes</h3>
+            <div id="inicioPendientes" class="mt-3 divide-y divide-vino/10 text-sm"><p class="py-2 text-carbon/50">Cargando…</p></div>
+          </div>
+          <div class="rounded-2xl bg-white p-5 ring-1 ring-vino/10 lg:col-span-2">
+            <h3 class="font-ui text-sm font-700 uppercase tracking-wider text-vino">Próximos talleres</h3>
+            <div id="inicioTalleres" class="mt-3 divide-y divide-vino/10 text-sm"><p class="py-2 text-carbon/50">Cargando…</p></div>
+          </div>
+        </div>
+        <div class="mt-4 rounded-2xl bg-white p-5 ring-1 ring-vino/10">
+          <h3 class="font-ui text-sm font-700 uppercase tracking-wider text-vino">Accesos rápidos</h3>
+          <div class="mt-3 grid grid-cols-2 gap-2 text-sm font-600 sm:grid-cols-3">
+            <a href="#seccionInscripcionesTaller" class="rounded-xl bg-crema px-4 py-3 text-vino hover:bg-vino/10">🎟️ Inscripciones</a>
+            <a href="#seccionCalendario" class="rounded-xl bg-crema px-4 py-3 text-vino hover:bg-vino/10">📅 Calendario</a>
+            <a href="#seccionCampanas" class="rounded-xl bg-crema px-4 py-3 text-vino hover:bg-vino/10">✉️ Nueva campaña</a>
+            <a href="#seccionProductos" class="rounded-xl bg-crema px-4 py-3 text-vino hover:bg-vino/10">📚 eBooks</a>
+            <a href="#seccionFicha360" class="rounded-xl bg-crema px-4 py-3 text-vino hover:bg-vino/10">🧭 Buscar un cliente</a>
+            <a href="#seccionNotificaciones" class="rounded-xl bg-crema px-4 py-3 text-vino hover:bg-vino/10">📲 Notificaciones</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEDICION DE EBOOKS (la tarjeta se mueve aqui desde Contenido al cargar) -->
+    <section id="seccionMedicionEbooks" class="scroll-mt-32 mb-14">
+      <h2 class="font-titulo text-2xl tracking-wide text-vino">Medición de eBooks</h2>
+      <p class="mt-1 text-sm text-carbon/60">Cómo avanza la gente en «Elige tus eBooks» y en qué paso se va.</p>
+      <div id="contMedicionEbooks" class="mt-6 space-y-4">
+        <button type="button" data-guardar-contenido class="rounded-full bg-vino px-8 py-3 font-ui text-[12px] font-700 uppercase tracking-wider text-crema hover:bg-morado transition">Guardar cambios</button>
+      </div>
+    </section>
+
+    <!-- PROMOCIONES (la tarjeta del Buen Fin se mueve aqui desde Contenido al cargar) -->
+    <section id="seccionPromociones" class="scroll-mt-32 mb-14">
+      <h2 class="font-titulo text-2xl tracking-wide text-vino">Promociones</h2>
+      <p class="mt-1 text-sm text-carbon/60">Promociones de temporada con su página y sus correos automáticos.</p>
+      <div id="contPromociones" class="mt-6 space-y-4">
+        <button type="button" data-guardar-contenido class="rounded-full bg-vino px-8 py-3 font-ui text-[12px] font-700 uppercase tracking-wider text-crema hover:bg-morado transition">Guardar cambios</button>
+      </div>
+    </section>
 
     <!-- VISTA PREVIA -->
     <section id="seccionVistaPrevia" class="scroll-mt-32 mb-14">
@@ -1929,6 +1951,13 @@
       </div>
     </section>
   </main>
+  <nav class="admin-barra fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-vino/10 bg-white/95 pb-3 pt-2 font-ui text-[10.5px] text-carbon/60 backdrop-blur lg:hidden">
+    <a href="#seccionInicio" class="flex flex-col items-center"><span class="text-xl">🏠</span>Inicio</a>
+    <a href="#seccionVentas" class="flex flex-col items-center"><span class="text-xl">💳</span>Ventas</a>
+    <a href="#seccionInscripcionesTaller" class="flex flex-col items-center"><span class="text-xl">🎟️</span>Inscritos</a>
+    <a href="#seccionCampanas" class="flex flex-col items-center"><span class="text-xl">✉️</span>Correos</a>
+    <button type="button" id="adminMasMenu" class="flex flex-col items-center"><span class="text-xl">☰</span>Más</button>
+  </nav>
 </section>
 
 <!-- pdf.js: lectura de texto de recetarios en PDF para la Calculadora de insumos -->
@@ -2094,6 +2123,7 @@ function mostrarDashboard(mostrar){
     cargarProductosAdmin();
     cargarApartadosEbooksAdmin();
     cargarSedes();
+    cargarInicioAdmin();
     prepararCargaDiferida();
   }
 }
@@ -6817,6 +6847,22 @@ async function cargarSuscriptoresMembresia(){
 // Cada seccion se colapsa dejando visible solo su titulo/descripcion; al
 // abrir una se cierran las demas. Los links del menu de arriba abren la
 // seccion correspondiente en vez de solo saltar con el ancla.
+// Antes del acordeon: las tarjetas de «Elige tus eBooks» y del Buen Fin vivian
+// dentro de Contenido general; se pasan a sus propias secciones (Medicion de
+// eBooks y Promociones). Sus campos siguen siendo data-content-key, asi que
+// se guardan igual con el mismo PATCH de contenido.
+function moverTarjetasAdmin(){
+  const mover = (textoH3, destinoId) => {
+    const h3 = Array.from(document.querySelectorAll('#seccionContenido h3')).find(h => h.textContent.trim().startsWith(textoH3));
+    const tarjeta = h3 && h3.closest('div.rounded-2xl');
+    const destino = $(destinoId);
+    if(tarjeta && destino) destino.insertBefore(tarjeta, destino.lastElementChild);
+  };
+  mover('Elige tus eBooks', 'contMedicionEbooks');
+  mover('Promoción "El Buen Fin', 'contPromociones');
+  document.querySelectorAll('[data-guardar-contenido]').forEach(b => b.addEventListener('click', () => $('formContenido').requestSubmit()));
+}
+
 function inicializarAcordeonAdmin(){
   const secciones = Array.from(document.querySelectorAll('#vistaDashboard main > section[id^="seccion"]'));
   const estados = new Map();
@@ -6851,47 +6897,103 @@ function inicializarAcordeonAdmin(){
     h2.classList.add('admin-seccion-toggle');
     h2.appendChild(chevron);
 
+    // Una seccion a la vez: se ve solo la elegida en el menu lateral.
     const abrir = () => {
       secciones.forEach((otra) => {
         if(otra === section) return;
+        otra.classList.add('admin-oculta');
         const info = estados.get(otra.id);
         if(info) info.cerrar();
       });
+      section.classList.remove('admin-oculta');
       cuerpo.classList.remove('hidden');
       chevron.classList.add('abierta');
+      marcarMenuAdmin(section.id);
     };
     const cerrar = () => {
       cuerpo.classList.add('hidden');
       chevron.classList.remove('abierta');
     };
-    h2.addEventListener('click', () => {
-      if(cuerpo.classList.contains('hidden')) abrir(); else cerrar();
-    });
+    h2.addEventListener('click', abrir);
     estados.set(section.id, { abrir, cerrar });
   });
 
-  document.querySelectorAll('nav a[href^="#seccion"]').forEach((link) => {
-    link.addEventListener('click', (e) => {
-      const id = link.getAttribute('href').slice(1);
-      const info = estados.get(id);
-      const section = $(id);
-      if(!section) return;
-      e.preventDefault();
-      if(info) info.abrir();
-      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      history.replaceState(null, '', '#' + id);
-    });
+  // Cualquier link a #seccionX (menu lateral, barra del celular, accesos
+  // rapidos o links dentro del texto) abre esa seccion.
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest && e.target.closest('a[href^="#seccion"]');
+    if(!link) return;
+    const id = link.getAttribute('href').slice(1);
+    const info = estados.get(id);
+    if(!info) return;
+    e.preventDefault();
+    info.abrir();
+    window.scrollTo({ top: 0 });
+    history.replaceState(null, '', '#' + id);
+    cerrarMenuMovilAdmin();
   });
 
   const hashId = location.hash.replace('#', '');
   const inicialId = (hashId && estados.get(hashId)) ? hashId : (secciones[0] && secciones[0].id);
-  if(inicialId && estados.get(inicialId)){
-    estados.get(inicialId).abrir();
-    if(hashId === inicialId){
-      requestAnimationFrame(() => $(inicialId).scrollIntoView({ block: 'start' }));
-    }
-  }
+  if(inicialId && estados.get(inicialId)) estados.get(inicialId).abrir();
   return estados;
+}
+
+function marcarMenuAdmin(id){
+  document.querySelectorAll('#adminNav a, .admin-barra a').forEach(a => a.classList.toggle('activo', a.getAttribute('href') === '#' + id));
+  const link = document.querySelector(`#adminNav a[href="#${id}"]`);
+  const titulo = $('adminTituloSeccion');
+  if(titulo && link) titulo.textContent = link.childNodes[0].textContent.replace(/^\S+\s/, '').trim();
+}
+function cerrarMenuMovilAdmin(){
+  $('adminNav').classList.add('-translate-x-full');
+  $('adminFondoMenu').classList.add('hidden');
+}
+function abrirMenuMovilAdmin(){
+  $('adminNav').classList.remove('-translate-x-full');
+  $('adminFondoMenu').classList.remove('hidden');
+}
+['adminAbrirMenu', 'adminMasMenu'].forEach(id => $(id).addEventListener('click', abrirMenuMovilAdmin));
+['adminCerrarMenu', 'adminFondoMenu'].forEach(id => $(id).addEventListener('click', cerrarMenuMovilAdmin));
+
+/* ---------- Inicio: resumen del dia ---------- */
+async function cargarInicioAdmin(){
+  const hoy = diaCdmx(new Date());
+  const hace7 = diaCdmx(Date.now() - 7 * 86400000);
+  $('inicioFecha').textContent = new Date().toLocaleDateString('es-MX', { timeZone: 'America/Mexico_City', weekday: 'long', day: 'numeric', month: 'long' }) + ' · resumen del día y lo que necesita atención.';
+  if(!SEDES.length) await cargarSedes().catch(() => {});
+  const [ordenes, inscripciones, sesiones] = await Promise.all([
+    api('/admin/api/orders').catch(() => []),
+    api('/admin/api/inscripciones-taller').catch(() => []),
+    api('/admin/api/sesiones-taller').catch(() => []),
+  ]);
+  const pagadas = ordenes.filter(o => o.estado === 'aprobado');
+  const suma = (l) => l.reduce((t, o) => t + (Number(o.total) || 0), 0);
+  const ventasHoy = pagadas.filter(o => diaCdmx(o.createdAt) === hoy);
+  const ventas7 = pagadas.filter(o => diaCdmx(o.createdAt) > hace7);
+  const inscHoy = inscripciones.filter(i => diaCdmx(i.createdAt) === hoy);
+  const insc7 = inscripciones.filter(i => diaCdmx(i.createdAt) > hace7);
+  const sinCapturar = inscripciones.filter(i => !i.capturadoLex);
+  const pendientesPago = ordenes.filter(o => (o.estado === 'pendiente' || o.estado === 'en_proceso') && diaCdmx(o.createdAt) > hace7);
+  const pesos = (n) => '$' + Math.round(n).toLocaleString('es-MX');
+  const kpi = (titulo, valor, sub, href) => `<a href="${href}" class="block rounded-2xl bg-white p-5 ring-1 ring-vino/10 hover:ring-vino/30"><p class="font-ui text-[11px] uppercase tracking-widest text-carbon/55">${titulo}</p><p class="mt-1 font-titulo text-3xl text-vino">${valor}</p><p class="text-xs text-carbon/50">${sub}</p></a>`;
+  $('inicioKpis').innerHTML =
+    kpi('Ventas de hoy', pesos(suma(ventasHoy)), `${ventasHoy.length} venta${ventasHoy.length === 1 ? '' : 's'} en la web`, '#seccionVentas') +
+    kpi('Ventas 7 días', pesos(suma(ventas7)), `${ventas7.length} ventas`, '#seccionVentas') +
+    kpi('Inscritos hoy', inscHoy.length, `${insc7.length} en 7 días`, '#seccionInscripcionesTaller') +
+    kpi('Sin capturar', sinCapturar.length, 'inscripciones por pasar a Lex', '#seccionInscripcionesTaller');
+  const fila = (texto, etiqueta, href, rojo) => `<a href="${href}" class="flex items-center justify-between gap-3 py-2.5 hover:text-vino"><span>${texto}</span><span class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-700 ${rojo ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}">${etiqueta}</span></a>`;
+  const filas = [];
+  filas.push(sinCapturar.length ? fila(`${sinCapturar.length} ${sinCapturar.length === 1 ? 'inscripción' : 'inscripciones'} sin capturar`, 'Atender', '#seccionInscripcionesTaller', true) : fila('Todas las inscripciones están capturadas', 'Listo', '#seccionInscripcionesTaller'));
+  filas.push(pendientesPago.length ? fila(`${pendientesPago.length} pago${pendientesPago.length === 1 ? '' : 's'} sin terminar (7 días)`, 'Revisar', '#seccionVentas', true) : fila('Sin pagos a medias esta semana', 'Listo', '#seccionVentas'));
+  $('inicioPendientes').innerHTML = filas.join('');
+  const proximos = sesiones.filter(s => s.titulo && s.fecha >= hoy && !s.cancelado).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 6);
+  $('inicioTalleres').innerHTML = proximos.length ? proximos.map(s => {
+    const n = inscripciones.filter(i => i.sesionTallerId === s.id && i.estadoPago !== 'cancelado').length;
+    const cupo = s.cupoMaximo ? `${n}/${s.cupoMaximo}` : `${n} inscritos`;
+    const sede = nombreSedeTaller(s);
+    return `<a href="#seccionInscripcionesTaller" class="flex items-center justify-between gap-3 py-2.5 hover:text-vino"><span><b class="font-600">${escapeHtml(s.titulo)}</b><br><span class="text-xs text-carbon/55">${fechaLargaTaller(s.fecha)}${sede ? ' · ' + escapeHtml(sede) : ''}</span></span><span class="shrink-0 font-600 text-vino">${cupo}</span></a>`;
+  }).join('') : '<p class="py-2 text-carbon/50">No hay talleres próximos en el calendario.</p>';
 }
 
 // Los 4 botones de categoria de arriba (Sitio, Ventas y clientes, Clases y
@@ -7000,6 +7102,7 @@ function inicializarBusquedaAdmin(estadosSecciones){
   });
 }
 
+moverTarjetasAdmin();
 const adminEstadosSecciones = inicializarAcordeonAdmin();
 inicializarNavAgrupada();
 inicializarBusquedaAdmin(adminEstadosSecciones);
