@@ -88,7 +88,7 @@ body { background: #FBF4E9; }
     </div>
   </div>
 
-  <form id="formRegistro" class="space-y-4 rounded-3xl bg-white p-6 shadow-[0_2px_0_rgba(78,20,84,.06)] ring-1 ring-vino/10 sm:p-8" novalidate>
+  <form data-perfil-cliente="registro" id="formRegistro" class="space-y-4 rounded-3xl bg-white p-6 shadow-[0_2px_0_rgba(78,20,84,.06)] ring-1 ring-vino/10 sm:p-8" novalidate>
     <div class="mb-2 text-center">
       <h1 class="font-display text-2xl text-vino">¡Bienvenido!</h1>
       <p class="mt-2 text-sm text-carbon/60">Déjanos tus datos y no te pierdas nada de Endulcora y el grupo.</p>
@@ -201,5 +201,6 @@ form.addEventListener('submit', async (e) => {
   }
 });
 </script>
+<script src="/perfil-cliente.js" defer></script>
 </body>
 </html>

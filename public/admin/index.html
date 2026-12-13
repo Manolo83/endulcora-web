@@ -92,6 +92,7 @@
         <div class="admin-nav-grupo-panel absolute left-0 top-full z-20 mt-2 hidden w-56 flex flex-col gap-1 rounded-2xl bg-white p-2 normal-case tracking-normal shadow-2xl ring-1 ring-vino/10">
           <a href="#seccionVentas" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Ventas</a>
           <a href="#seccionClientes" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Clientes</a>
+          <a href="#seccionFicha360" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Ficha 360°</a>
           <a href="#seccionMembresia" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Membresía</a>
           <a href="#seccionApartadosEbooks" class="block rounded-xl px-3 py-2 text-[13px] font-600 text-carbon hover:bg-vino/5 hover:text-vino">Apartados de eBooks</a>
         </div>
@@ -1280,6 +1281,27 @@
     </section>
 
     <!-- MEMBRESIA -->
+    <section id="seccionFicha360" class="scroll-mt-32 mb-14">
+      <h2 class="font-titulo text-2xl tracking-wide text-vino">Ficha 360° del cliente</h2>
+      <p class="mt-1 text-sm text-carbon/60">Todo lo que sabemos de cada persona en un solo lugar: lo que compró, de dónde llegó y lo que nos contó en los formularios. Arma listas y descárgalas en CSV.</p>
+      <div class="mt-6 rounded-2xl bg-white p-5 ring-1 ring-vino/10">
+        <form id="formF360" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+          <input id="f360q" placeholder="Buscar correo, nombre o teléfono" class="lg:col-span-2 rounded-xl border border-vino/15 bg-crema/60 px-4 py-2.5 text-sm">
+          <select id="f360motivo" class="rounded-xl border border-vino/15 bg-crema/60 px-3 py-2.5 text-sm"><option value="">Para qué cocina: todos</option><option value="gusto">Por gusto</option><option value="vender">Quiere vender</option><option value="negocio">Ya tiene negocio</option></select>
+          <select id="f360alc" class="rounded-xl border border-vino/15 bg-crema/60 px-3 py-2.5 text-sm"><option value="">Zona: todas</option><option value="cdmx">Vive en CDMX (alcaldía o tel. 55/56)</option></select>
+          <select id="f360cumple" class="rounded-xl border border-vino/15 bg-crema/60 px-3 py-2.5 text-sm"><option value="">Cumpleaños: todos</option><option value="semana">Cumple esta semana</option><option value="mes">Cumple este mes</option></select>
+          <select id="f360compro" class="rounded-xl border border-vino/15 bg-crema/60 px-3 py-2.5 text-sm"><option value="">Compras: todos</option><option value="si">Ya compró</option><option value="no">Nunca ha comprado</option></select>
+          <div class="flex gap-2 lg:col-span-6">
+            <button type="submit" class="rounded-full bg-vino px-6 py-2.5 font-ui text-[12px] font-700 uppercase tracking-wider text-crema">Ver lista</button>
+            <button type="button" id="f360csv" class="rounded-full border border-vino/20 px-5 py-2.5 font-ui text-[12px] font-600 uppercase tracking-wider text-vino">Descargar CSV</button>
+          </div>
+        </form>
+        <p id="f360total" class="mt-4 text-sm text-carbon/70"></p>
+        <div id="f360lista" class="mt-3 overflow-x-auto"></div>
+      </div>
+      <div id="f360ficha" class="mt-6"></div>
+    </section>
+
     <section id="seccionMembresia" class="scroll-mt-32 mb-14">
       <h2 class="font-titulo text-2xl tracking-wide text-vino">Membresía ($100 MXN/mes)</h2>
       <p class="mt-1 text-sm text-carbon/60">Contenido exclusivo del mes para quienes pagan la membresía: recetario y video del taller (canal de YouTube, no listado). Se ve en <a href="/membresia" target="_blank" class="text-vino hover:underline">/membresia</a>. El cobro y la cancelación automática ya están conectados con Mercado Pago; aquí solo actualizas el contenido de cada mes.</p>
@@ -1954,6 +1976,63 @@ async function api(url, options = {}){
 // clientes...) aunque solo se viera una seccion: el panel tardaba. Ahora
 // lo basico carga al entrar y cada seccion pesada se pide cuando se
 // acerca a la pantalla (al bajar o al dar clic en el menu).
+
+// ---- Ficha 360° ----
+const F360_MOTIVO = { gusto: 'Por gusto', vender: 'Quiere vender', negocio: 'Ya tiene negocio' };
+const pesos360 = (n) => '$' + Number(n || 0).toLocaleString('es-MX');
+function filtros360(){
+  const p = new URLSearchParams();
+  [['q','f360q'],['motivo','f360motivo'],['alcaldia','f360alc'],['cumple','f360cumple'],['compro','f360compro']].forEach(([k,id]) => { const v = $(id).value.trim(); if(v) p.set(k, v); });
+  return p;
+}
+async function cargarF360(){
+  const box = $('f360lista');
+  box.innerHTML = '<p class="text-sm text-carbon/50">Cargando…</p>';
+  try{
+    const r = await api('/admin/api/clientes/lista?' + filtros360().toString());
+    $('f360total').textContent = r.total.toLocaleString('es-MX') + ' personas' + (r.total > r.lista.length ? ' (se ven las primeras ' + r.lista.length + ', las que más han gastado)' : '');
+    if(!r.lista.length){ box.innerHTML = '<p class="text-sm text-carbon/50">Nadie cumple con esos filtros todavía.</p>'; return; }
+    box.innerHTML = '<table class="w-full min-w-[640px] text-left text-sm"><thead class="text-[11px] uppercase tracking-wider text-carbon/50"><tr><th class="py-2 pr-3">Persona</th><th class="pr-3">Zona</th><th class="pr-3">Cocina</th><th class="pr-3">Cumple</th><th class="pr-3 text-right">Gastado</th><th></th></tr></thead><tbody>'
+      + r.lista.map((c) => '<tr class="border-t border-vino/10"><td class="py-2 pr-3"><div class="font-600 text-carbon">' + escapeHtml(c.nombre || '—') + '</div><div class="text-xs text-carbon/60">' + escapeHtml(c.email) + (c.telefono ? ' · ' + escapeHtml(c.telefono) : '') + '</div></td><td class="pr-3">' + escapeHtml(c.alcaldia || '—') + '</td><td class="pr-3">' + escapeHtml(F360_MOTIVO[c.motivo] || '—') + '</td><td class="pr-3">' + escapeHtml(c.cumple || '—') + '</td><td class="pr-3 text-right font-600">' + pesos360(c.gastado) + '</td><td><button data-f360="' + escapeHtml(c.email) + '" class="rounded-full border border-vino/20 px-3 py-1 text-xs font-600 text-vino">Ver ficha</button></td></tr>').join('')
+      + '</tbody></table>';
+  }catch(e){ box.innerHTML = '<p class="text-sm text-red-700">' + escapeHtml(e.message) + '</p>'; }
+}
+async function verFicha360(email){
+  const box = $('f360ficha');
+  box.innerHTML = '<p class="text-sm text-carbon/50">Cargando ficha…</p>';
+  try{
+    const f = await api('/admin/api/clientes/ficha?email=' + encodeURIComponent(email));
+    const p = f.perfil || {};
+    const c = f.contacto || {};
+    const orig = p.primerOrigen ? [p.primerOrigen.utm_source, p.primerOrigen.utm_campaign].filter(Boolean).join(' / ') || (p.primerOrigen.fbclid ? 'Anuncio de Meta' : '') : '';
+    const origenes = [orig, ...f.talleres.map((t) => t.origen), ...f.pedidos.map((x) => x.origen)].filter((x) => x && x !== 'Sin dato');
+    const dato = (k, v) => '<div class="rounded-xl bg-crema/60 p-3"><div class="text-[11px] uppercase tracking-wider text-carbon/50">' + k + '</div><div class="mt-1 font-600 text-carbon">' + (v || '—') + '</div></div>';
+    const lista = (titulo, filas) => '<h4 class="mt-5 font-ui text-xs font-700 uppercase tracking-wider text-vino">' + titulo + '</h4>' + (filas.length ? '<ul class="mt-2 space-y-1 text-sm">' + filas.map((x) => '<li class="border-b border-vino/5 pb-1">' + x + '</li>').join('') + '</ul>' : '<p class="mt-1 text-sm text-carbon/50">Nada todavía.</p>');
+    box.innerHTML = '<div class="rounded-2xl bg-white p-5 ring-1 ring-vino/10">'
+      + '<div class="flex flex-wrap items-start justify-between gap-2"><div><h3 class="font-titulo text-xl text-vino">' + escapeHtml(c.nombre || f.email) + '</h3><p class="text-sm text-carbon/60">' + escapeHtml(f.email) + (c.telefono ? ' · ' + escapeHtml(c.telefono) : '') + '</p></div>'
+      + (c.telefono ? '<a target="_blank" rel="noopener" href="https://wa.me/' + String(c.telefono).replace(/\D/g,'').replace(/^(\d{10})$/, '52$1') + '" class="rounded-full bg-green-600 px-4 py-2 text-xs font-700 uppercase tracking-wider text-white">WhatsApp</a>' : '') + '</div>'
+      + '<div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">'
+      + dato('Total gastado', pesos360(f.resumen.gastado)) + dato('Talleres', f.resumen.talleres) + dato('Compras en línea', f.resumen.compras) + dato('Meses de membresía', f.resumen.mesesMembresia)
+      + dato('Alcaldía o municipio', escapeHtml(p.alcaldia || '')) + dato('Para qué cocina', F360_MOTIVO[p.motivo] || '') + dato('Cumpleaños', p.cumpleMes ? p.cumpleDia + '/' + p.cumpleMes : '') + dato('De dónde llegó', escapeHtml([...new Set(origenes)].join(', ')))
+      + '</div>'
+      + lista('Talleres', f.talleres.map((t) => escapeHtml(t.taller + ' · ' + t.fecha + ' · ' + t.sede) + ' — ' + escapeHtml(t.estadoPago || '') + (t.asistio ? ' · asistió' : '') + (t.comoSeEntero ? ' · dijo: ' + escapeHtml(t.comoSeEntero) : '')))
+      + lista('Compras en línea (ebooks y más)', f.pedidos.map((x) => escapeHtml((x.items || []).join(', ')) + ' — ' + pesos360(x.total) + ' · ' + escapeHtml(x.estado) + ' · ' + String(x.fecha || '').slice(0,10)))
+      + lista('Clases gratis y lives (vio sin comprar)', f.clasesGratis.map((r) => escapeHtml(String(r.fecha || r.alta || '').slice(0,10)) + (r.interesTemas ? ' · le interesa: ' + escapeHtml([].concat(r.interesTemas).join(', ')) : '')))
+      + lista('Etiquetas', (c.etiquetas || []).map(escapeHtml))
+      + '<p class="mt-4 text-xs text-carbon/50">Quienes se inscriben solo por WhatsApp no aparecen aquí: siguen en el Excel «Inscritos 2026».</p>'
+      + '</div>';
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }catch(e){ box.innerHTML = '<p class="text-sm text-red-700">' + escapeHtml(e.message) + '</p>'; }
+}
+$('formF360').addEventListener('submit', (e) => { e.preventDefault(); cargarF360(); });
+$('f360lista').addEventListener('click', (e) => { const b = e.target.closest('[data-f360]'); if(b) verFicha360(b.dataset.f360); });
+$('f360csv').addEventListener('click', async () => {
+  const p = filtros360(); p.set('formato','csv'); p.set('limite','5000');
+  const res = await fetch('/admin/api/clientes/lista?' + p.toString());
+  const blob = await res.blob(); const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'clientes_segmento.csv'; a.click();
+});
+
 const CARGA_DIFERIDA = [
   ['pushEnvios', () => cargarPush()],
   ['listaHeroCarrusel', () => cargarHeroCarrusel()],
@@ -1963,6 +2042,7 @@ const CARGA_DIFERIDA = [
   ['listaBlogAdmin', () => cargarBlogAdmin()],
   ['listaVentas', () => cargarVentas()],
   ['listaClientes', () => cargarClientesLista()],
+  ['f360lista', () => cargarF360()],
   ['resumenRegalos', () => cargarResumenRegalos()],
   ['listaSuscriptores', () => cargarSuscriptores()],
   ['listaInscripcionesTaller', () => cargarInscripcionesTaller()],

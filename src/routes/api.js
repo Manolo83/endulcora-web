@@ -1106,4 +1106,13 @@ router.post('/pedidos/:orderId/adjunto/:itemIndex', async (req, res) => {
   }
 });
 
+// Perfil de cliente (preguntas opcionales + origen). Lo manda
+// public/perfil-cliente.js junto con cada formulario de registro.
+router.post('/perfil-cliente', (req, res) => {
+  const b = req.body || {};
+  const p = store.guardarPerfilCliente(b);
+  if (!p) return res.status(400).json({ error: 'Falta el correo.' });
+  res.json({ ok: true });
+});
+
 module.exports = router;

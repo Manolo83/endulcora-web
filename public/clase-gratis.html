@@ -98,7 +98,7 @@ body { background: #FBF4E9; }
     <p class="mt-2 text-sm text-carbon/60">Todos los horarios llegaron a su cupo. Síguenos para enterarte de la próxima fecha.</p>
   </div>
 
-  <form id="formClaseGratis" class="hidden space-y-4 rounded-3xl bg-white p-6 shadow-[0_2px_0_rgba(78,20,84,.06)] ring-1 ring-vino/10 sm:p-8" novalidate>
+  <form data-perfil-cliente="clase-gratis" id="formClaseGratis" class="hidden space-y-4 rounded-3xl bg-white p-6 shadow-[0_2px_0_rgba(78,20,84,.06)] ring-1 ring-vino/10 sm:p-8" novalidate>
     <div class="mb-2 text-center">
       <h1 id="tituloClase" class="font-display text-2xl text-vino"></h1>
       <p id="descripcionClase" class="mt-2 text-sm text-carbon/60"></p>
@@ -394,5 +394,6 @@ form.addEventListener('submit', async (e) => {
   }
 });
 </script>
+<script src="/perfil-cliente.js" defer></script>
 </body>
 </html>

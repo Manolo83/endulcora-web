@@ -2459,6 +2459,25 @@ router.post('/api/campanas/importar', requireAdmin, uploadCSV.single('file'), (r
   res.status(201).json(resultado);
 });
 
+router.get('/api/clientes/ficha', requireAdmin, (req, res) => {
+  const f = store.getFichaCliente(req.query.email);
+  if (!f) return res.status(400).json({ error: 'Escribe un correo.' });
+  res.json(f);
+});
+
+router.get('/api/clientes/lista', requireAdmin, (req, res) => {
+  const r = store.getClientes360(req.query);
+  if (req.query.formato === 'csv') {
+    const esc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+    const filas = [['nombre', 'email', 'telefono', 'alcaldia', 'para_que_cocina', 'cumple', 'gastado', 'compras', 'talleres']]
+      .concat(r.lista.map((c) => [c.nombre, c.email, c.telefono, c.alcaldia, c.motivo, c.cumple, c.gastado, c.compras, c.talleres]));
+    res.set('Content-Type', 'text/csv; charset=utf-8');
+    res.set('Content-Disposition', 'attachment; filename="clientes.csv"');
+    return res.send('\ufeff' + filas.map((f) => f.map(esc).join(',')).join('\n'));
+  }
+  res.json(r);
+});
+
 router.get('/api/campanas/contactos', requireAdmin, (req, res) => {
   res.json(store.getContactosCampana());
 });

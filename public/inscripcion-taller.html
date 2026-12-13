@@ -108,7 +108,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: #4E1454; }
     <p class="mt-3 max-w-lg text-[15px] leading-relaxed text-carbon/70">Llena tus datos para apartar tu lugar. En cuanto lo recibamos, te confirmamos por WhatsApp.</p>
   </div>
 
-  <form id="formInscripcion" class="space-y-5 rounded-3xl bg-white p-6 shadow-[0_2px_0_rgba(78,20,84,.06)] ring-1 ring-vino/10 sm:p-8" novalidate>
+  <form data-perfil-cliente="inscripcion-taller" data-perfil-sin-cumple id="formInscripcion" class="space-y-5 rounded-3xl bg-white p-6 shadow-[0_2px_0_rgba(78,20,84,.06)] ring-1 ring-vino/10 sm:p-8" novalidate>
 
     <div>
       <label class="etiqueta-inscripcion" for="campoNombre">Nombre completo *</label>
@@ -555,5 +555,6 @@ form.addEventListener('submit', async (e) => {
   }
 });
 </script>
+<script src="/perfil-cliente.js" defer></script>
 </body>
 </html>
