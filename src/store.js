@@ -1104,6 +1104,12 @@ async function init() {
         archivos: { ebook: 'Crepas_Endulcora.pdf', anexo: 'Anexo1_Crepas.xlsx', app: 'Anexo2_App_Crepas.html' },
       },
       {
+        tituloBase: 'Cake Roll',
+        categoria: 'ebook',
+        carpetaSeed: 'cake-roll',
+        archivos: { ebook: 'Cake_Roll_Endulcora.pdf', anexo: 'Anexo1_Cake_Roll.xlsx', app: 'Anexo2_App_Cake_Roll.html' },
+      },
+      {
         tituloBase: 'Pays y Tartas',
         categoria: 'ebook',
         carpetaSeed: 'pays-y-tartas',
@@ -1192,6 +1198,13 @@ async function init() {
       data._migApartadoCrepas = true;
       changed = true;
     }
+    if (!data._migApartadoCakeRoll) {
+      (data.products || []).forEach((p) => {
+        if (p.categoria === 'ebook' && !p.esPaquete && p.titulo === 'Cake Roll') p.apartado = 'panaderia';
+      });
+      data._migApartadoCakeRoll = true;
+      changed = true;
+    }
     // Portadas con fotografia real del platillo/bebida, para reemplazar la
     // caratula generica (autogenerada de la primera pagina del PDF) cuando
     // el cliente manda fotos profesionales. Corre una sola vez por producto
@@ -1200,6 +1213,7 @@ async function init() {
       { slug: 'panques-y-pound-cakes-gourmet', carpetaSeed: 'panques-pound-cakes-gourmet', archivo: 'Portada_Foto.jpeg' },
       { slug: 'cocteleria-mexicana', carpetaSeed: 'cocteleria-mexicana', archivo: 'Portada_Foto.jpeg' },
       { slug: 'cocteleria-de-barrio', carpetaSeed: 'cocteleria-de-barrio', archivo: 'Portada_Foto.jpg' },
+      { slug: 'cake-roll', carpetaSeed: 'cake-roll', archivo: 'Portada_Foto.jpg' },
       { slug: 'dulces-mexicanos-tradicionales', carpetaSeed: 'dulces-mexicanos-tradicionales', archivo: 'Portada_Foto.jpeg' },
       { slug: 'tacos-de-canasta', carpetaSeed: 'tacos-de-canasta', archivo: 'Portada_Foto.jpeg' },
       { slug: 'palomitas-gourmet-de-autor', carpetaSeed: 'palomitas-gourmet-de-autor', archivo: 'Portada_Foto.jpeg' },
