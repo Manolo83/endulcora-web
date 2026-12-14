@@ -549,8 +549,8 @@ router.post('/inscripcion-taller', async (req, res) => {
   const folioAnticipo = String(b.folioAnticipo || '').trim().slice(0, 60);
   const montoTotal = parseFloat(String(b.montoAnticipo || '').replace(/[^0-9.]/g, ''));
   if (!(montoTotal > 0)) return res.status(400).json({ error: 'Escribe el monto de tu anticipo (solo el número, p. ej. 2000).' });
-  if (folioAnticipo.replace(/[^0-9a-z]/gi, '').length < 4) return res.status(400).json({ error: 'Escribe el folio del comprobante de tu anticipo. Para inscribirte necesitas haber pagado tu anticipo.' });
-  if (store.folioAnticipoUsado(folioAnticipo)) return res.status(400).json({ error: 'Ese folio ya se usó en otra inscripción. Si pagaste por varias personas, regístralas a todas juntas aquí mismo con «¿Para cuántas personas es tu anticipo?». Si crees que es un error, escríbenos por WhatsApp.' });
+  if (folioAnticipo.replace(/[^0-9a-z]/gi, '').length < 4) return res.status(400).json({ error: 'Escribe la referencia o el código de rastreo de la transferencia de tu anticipo (viene en tu comprobante). Para inscribirte necesitas haber pagado tu anticipo.' });
+  if (store.folioAnticipoUsado(folioAnticipo)) return res.status(400).json({ error: 'Esa referencia ya se usó en otra inscripción. Si pagaste por varias personas, regístralas a todas juntas aquí mismo con «¿Para cuántas personas es tu anticipo?». Si crees que es un error, escríbenos por WhatsApp.' });
   const numPersonas = Math.floor(Number(b.personasAnticipo) || 1);
   if (numPersonas < 1 || numPersonas > 50) return res.status(400).json({ error: 'Escribe para cuántas personas es tu anticipo (1 o más).' });
   const acompanantes = Array.isArray(b.acompanantes) ? b.acompanantes.slice(0, numPersonas - 1) : [];
