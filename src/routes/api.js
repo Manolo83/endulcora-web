@@ -608,12 +608,9 @@ router.post('/inscripcion-taller', async (req, res) => {
     // "comoSeEntero". Ver src/origenTrafico.js.
     ...origenTrafico.idsDeClic(b),
   }));
-  // Quien se inscribe con su folio de transferencia ya pago su anticipo:
-  // queda inscrito y pagado en automatico (decision de Manuel, 4 nov 2026).
-  items.forEach((it) => store.actualizarPagoInscripcionTaller(it.id, {
-    tipoPago: 'anticipo', estadoPago: 'pagado', montoPagado: montoPorPersona, formaPago: 'Transferencia',
-  }));
-
+  // Ya NO se marca pagado en automatico (Manuel, 15 dic 2026): cualquiera
+  // podia escribir un folio inventado. Queda "pendiente" hasta que el equipo
+  // cruce la referencia con el comprobante y lo marque pagado en /admin.
   res.status(201).json({ ok: true, id: items[0].id, ids: items.map((i) => i.id) });
 
   const contenido = store.getContent();
