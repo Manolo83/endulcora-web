@@ -25,7 +25,7 @@ button:disabled{opacity:.6}.err{color:#b3261e;font-weight:600;min-height:1.2em}
 <div id="form">
 <h1>Ayúdanos a crear lo que necesitas 🍰</h1>
 <p>Son 2 minutos. Estamos creando una herramienta que <b>calcula sola el costo y el precio de tus recetas</b>, y queremos saber qué talleres quieres tomar.</p>
-<div class="r">🎁 Al terminar eliges un eBook de regalo.</div>
+<div class="r">🎁 Al terminar te llevas DOS regalos: un eBook a elegir + la Revista Endulcora de diciembre (37 páginas).</div>
 
 <div class="q"><b>1. ¿Tienes o quieres tener un negocio de comida?</b><div class="opc" data-n="negocio" data-t="radio">
 <label><input type=radio name=negocio value=tengo> Ya lo tengo</label><label><input type=radio name=negocio value=quiero> Quiero empezar</label><label><input type=radio name=negocio value=gusto> Cocino por gusto</label></div>
@@ -60,9 +60,9 @@ button:disabled{opacity:.6}.err{color:#b3261e;font-weight:600;min-height:1.2em}
 
 <div class="q"><b>8. Elige tu eBook de regalo 🎁</b><div class="ebooks" id="ebooks">Cargando…</div></div>
 <p class="err" id="err"></p>
-<button id="enviar">ENVIAR Y RECIBIR MI EBOOK →</button>
+<button id="enviar">ENVIAR Y RECIBIR MIS REGALOS →</button>
 </div>
-<div class="ok" id="ok"><h1>¡Gracias! 💜</h1><p id="okTxt">Tus respuestas nos ayudan muchísimo.</p><a id="okLink" href="#">DESCARGAR MI EBOOK →</a><p style="margin-top:22px"><a href="/talleres" style="background:#E8541E">VER TALLERES →</a></p></div>
+<div class="ok" id="ok"><h1>¡Gracias! 💜</h1><p id="okTxt">Tus respuestas nos ayudan muchísimo.</p><a id="okLink" href="#">DESCARGAR MI EBOOK →</a><br><a id="okRev" href="#" style="background:#E8541E">DESCARGAR LA REVISTA DE DICIEMBRE →</a><p style="margin-top:22px"><a href="/talleres" style="background:#E8541E">VER TALLERES →</a></p></div>
 </div>
 <script src="/perfil-cliente.js" defer></script>
 <script>
@@ -96,8 +96,8 @@ button:disabled{opacity:.6}.err{color:#b3261e;font-weight:600;min-height:1.2em}
     fetch('/api/encuesta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
       if(!x.ok)throw new Error(x.j.error||'No se pudo enviar.');
       $('form').style.display='none';$('ok').style.display='block';window.scrollTo(0,0);
-      if(x.j.link){$('okLink').href=x.j.link;$('okTxt').textContent='Aquí está tu eBook'+(x.j.titulo?' «'+x.j.titulo+'»':'')+'.'}else{$('okLink').style.display='none'}
-    }).catch(function(e){$('err').textContent=e.message;b.disabled=false;b.textContent='ENVIAR Y RECIBIR MI EBOOK →'});
+      if(x.j.revista){$('okRev').href=x.j.revista}if(x.j.link){$('okLink').href=x.j.link;$('okTxt').textContent='Aquí está tu eBook'+(x.j.titulo?' «'+x.j.titulo+'»':'')+'.'}else{$('okLink').style.display='none'}
+    }).catch(function(e){$('err').textContent=e.message;b.disabled=false;b.textContent='ENVIAR Y RECIBIR MIS REGALOS →'});
   };
 })();
 </script></body></html>
