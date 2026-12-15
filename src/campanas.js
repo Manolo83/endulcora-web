@@ -32,7 +32,7 @@ async function enviarCorreoHtml({ to, asunto, html, unsubscribeUrl }) {
     from: process.env.RESEND_FROM || 'Endulcora <onboarding@resend.dev>',
     to,
     subject: asunto,
-    html,
+    html: require('./rastreoCorreo').marcarHtml(html),
     headers: { 'List-Unsubscribe': `<${unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
   });
   if (error) throw new Error(error.message || 'Resend rechazó el correo.');
@@ -124,6 +124,7 @@ async function procesarCampana(campanaId) {
       let errorMsg = '';
       try {
         const unsubscribeUrl = `${SITE_URL}/desuscribir?id=${contacto.id}&token=${contacto.unsubToken}`;
+        await require('./rastreoCorreo').conContexto({ campanaId, contactoId: contacto.id }, async () => {
         if (esBoletin) {
           await require('./boletinSemanal').enviarBoletin({ to: contacto.email, nombre: contacto.nombre, unsubscribeUrl, datos: campana.datosBoletin });
         } else if (esBuenFin) {
@@ -145,6 +146,7 @@ async function procesarCampana(campanaId) {
           archivos: campana.archivos,
           videoUrl: linkBotonPersonal(campana.videoUrl, contacto),
           botonTexto: campana.botonTexto,
+        });
         });
         exito = true;
       } catch (e) {

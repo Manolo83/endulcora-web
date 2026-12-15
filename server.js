@@ -231,6 +231,9 @@ app.use('/api/asistente', asistenteRoutes);
 app.use('/api/membresia', membresiaRoutes);
 // App de Endulcora: notificaciones push (src/push.js).
 const push = require('./src/push');
+const rastreoCorreo = require('./src/rastreoCorreo');
+rastreoCorreo.rutas(app);
+rastreoCorreo.init().catch((e) => console.error('[rastreo] init', e.message));
 app.get('/api/push/clave', (req, res) => res.json({ clave: push.clavePublica() }));
 app.post('/api/push/suscribir', express.json({ limit: '10kb' }), async (req, res) => {
   try {

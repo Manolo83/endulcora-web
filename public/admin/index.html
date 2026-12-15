@@ -1313,6 +1313,7 @@
           <select id="f360alc" class="rounded-xl border border-vino/15 bg-crema/60 px-3 py-2.5 text-sm"><option value="">Zona: todas</option><option value="cdmx">Vive en CDMX (alcaldía o tel. 55/56)</option></select>
           <select id="f360cumple" class="rounded-xl border border-vino/15 bg-crema/60 px-3 py-2.5 text-sm"><option value="">Cumpleaños: todos</option><option value="semana">Cumple esta semana</option><option value="mes">Cumple este mes</option></select>
           <select id="f360compro" class="rounded-xl border border-vino/15 bg-crema/60 px-3 py-2.5 text-sm"><option value="">Compras: todos</option><option value="si">Ya compró</option><option value="no">Nunca ha comprado</option></select>
+          <select id="f360correo" class="rounded-xl border border-vino/15 bg-crema/60 px-3 py-2.5 text-sm"><option value="">Correos: todos</option><option value="abrio">Abre los correos</option><option value="clic">Da clic en los correos</option><option value="nunca">Nunca abre</option></select>
           <div class="flex gap-2 lg:col-span-6">
             <button type="submit" class="rounded-full bg-vino px-6 py-2.5 font-ui text-[12px] font-700 uppercase tracking-wider text-crema">Ver lista</button>
             <button type="button" id="f360csv" class="rounded-full border border-vino/20 px-5 py-2.5 font-ui text-[12px] font-600 uppercase tracking-wider text-vino">Descargar CSV</button>
@@ -2011,7 +2012,7 @@ const F360_MOTIVO = { gusto: 'Por gusto', vender: 'Quiere vender', negocio: 'Ya 
 const pesos360 = (n) => '$' + Number(n || 0).toLocaleString('es-MX');
 function filtros360(){
   const p = new URLSearchParams();
-  [['q','f360q'],['motivo','f360motivo'],['alcaldia','f360alc'],['cumple','f360cumple'],['compro','f360compro']].forEach(([k,id]) => { const v = $(id).value.trim(); if(v) p.set(k, v); });
+  [['q','f360q'],['motivo','f360motivo'],['alcaldia','f360alc'],['cumple','f360cumple'],['compro','f360compro'],['correo','f360correo']].forEach(([k,id]) => { const v = $(id).value.trim(); if(v) p.set(k, v); });
   return p;
 }
 async function cargarF360(){
@@ -2047,6 +2048,7 @@ async function verFicha360(email){
       + lista('Talleres', f.talleres.map((t) => escapeHtml(t.taller + ' · ' + t.fecha + ' · ' + t.sede) + ' — ' + escapeHtml(t.estadoPago || '') + (t.asistio ? ' · asistió' : '') + (t.comoSeEntero ? ' · dijo: ' + escapeHtml(t.comoSeEntero) : '')))
       + lista('Compras en línea (ebooks y más)', f.pedidos.map((x) => escapeHtml((x.items || []).join(', ')) + ' — ' + pesos360(x.total) + ' · ' + escapeHtml(x.estado) + ' · ' + String(x.fecha || '').slice(0,10)))
       + lista('Clases gratis y lives (vio sin comprar)', f.clasesGratis.map((r) => escapeHtml(String(r.fecha || r.alta || '').slice(0,10)) + (r.interesTemas ? ' · le interesa: ' + escapeHtml([].concat(r.interesTemas).join(', ')) : '')))
+      + lista('Correos que abrió o a los que dio clic', (f.correos || []).map((e) => escapeHtml(e.asunto) + ' — ' + (e.tipo === 'clic' ? 'dio clic ' + e.n + ' vez(es)' + (e.urls && e.urls.length ? ': ' + e.urls.map((u) => escapeHtml(u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 50))).join(', ') : '') : 'lo abrió ' + e.n + ' vez(es)') + ' · ' + String(e.ultimo || '').slice(0, 10)))
       + lista('Etiquetas', (c.etiquetas || []).map(escapeHtml))
       + '<p class="mt-4 text-xs text-carbon/50">Quienes se inscriben solo por WhatsApp no aparecen aquí: siguen en el Excel «Inscritos 2026».</p>'
       + '</div>';
@@ -3203,6 +3205,8 @@ async function cargarCampanasEnviadas(){
   let campanas = [];
   try{
     campanas = await api('/admin/api/campanas');
+    let medicion = {};
+    try { medicion = await api('/admin/api/campanas/medicion'); } catch(e) {}
     if(!campanas.length){
       cont.innerHTML = '<p class="text-sm text-carbon/40">Todavía no has enviado ninguna campaña.</p>';
     }else{
@@ -3216,7 +3220,7 @@ async function cargarCampanasEnviadas(){
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div class="min-w-0">
               <p class="text-sm font-600 text-carbon/80">${escapeHtml(c.asunto)}</p>
-              <p class="text-xs text-carbon/40">${new Date(c.createdAt).toLocaleString('es-MX')} · ${c.enviados} enviados, ${c.fallidos} fallidos de ${c.total} · ${estadoTexto}</p>
+              <p class="text-xs text-carbon/40">${new Date(c.createdAt).toLocaleString('es-MX')} · ${c.enviados} enviados, ${c.fallidos} fallidos de ${c.total} · ${estadoTexto}${medicion[c.id] ? ` · <span class="font-600 text-vino">${medicion[c.id].abrieron} abrieron (${c.enviados ? Math.round(medicion[c.id].abrieron*100/c.enviados) : 0}%) · ${medicion[c.id].clics} dieron clic</span>` : ''}</p>
             </div>
             ${enCurso ? `<button type="button" data-id="${c.id}" class="btnCancelarCampana shrink-0 rounded-full border border-red-200 px-3 py-1 font-ui text-[10px] font-700 uppercase tracking-wider text-red-600 hover:border-red-400 transition">Cancelar envío</button>` : ''}
           </div>

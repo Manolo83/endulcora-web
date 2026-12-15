@@ -4581,7 +4581,7 @@ module.exports = {
   },
   // Listas segmentadas para la ficha 360: junta todos los correos conocidos
   // (contactos de campanas + inscritos + pedidos + perfiles) y filtra.
-  getClientes360({ q, motivo, alcaldia, cumple, compro, limite } = {}) {
+  getClientes360({ q, motivo, alcaldia, cumple, compro, limite, filtroCorreo } = {}) {
     const data = load();
     const por = new Map();
     const tomar = (correo, nombre, tel) => {
@@ -4636,6 +4636,7 @@ module.exports = {
       if (cumple === 'mes' && Number(c.cumpleMes) !== hoy.getUTCMonth() + 1) return false;
       if (compro === 'si' && !c.gastado) return false;
       if (compro === 'no' && c.gastado) return false;
+      if (filtroCorreo && !filtroCorreo(c.email)) return false;
       return true;
     });
     const total = lista.length;
