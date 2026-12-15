@@ -194,7 +194,7 @@ const DEFAULT_CONTENT = {
   // fisico en Google Sheets, ver src/syncCalendarioTalleres.js) — todos los
   // talleres cuestan lo mismo segun el dueño del sitio. Un taller ya
   // existente nunca se toca aunque esto cambie despues.
-  taller_precio_default: '1049',
+  taller_precio_default: '1149',
   taller_anticipo_default: '400',
   taller_cupo_default: '20',
   // Beneficio del Club Endulcora (Manuel, 16 nov 2026): los miembros con
@@ -497,6 +497,22 @@ async function init() {
         if (anterior === 949 && !(Number(i.precioMiembro) > 0) && i.estadoPago !== 'cancelado') i.precioPactado = 949;
       });
       data._migPrecioTaller1049 = true;
+      changed = true;
+    }
+    // Decision del 14 dic 2026: desde el 1 de enero 2027 el taller sube $100,
+    // a $1,149 apartando con $400. Diciembre se queda en $1,049. Quien ya
+    // compro o aparto una fecha de enero conserva su precio (precioPactado).
+    if (data._migPrecioTaller1049 && !data._migPrecioTaller1149Ene27) {
+      if (data.content.taller_precio_default === '1049') data.content.taller_precio_default = '1149';
+      const subidas = new Set();
+      (data.sesionesTaller || []).forEach((s) => {
+        if (!s.fecha || String(s.fecha).slice(0, 10) < '2027-01-01') return;
+        if (Number(s.precioTotal) === 1049) { s.precioTotal = 1149; subidas.add(Number(s.id)); }
+      });
+      (data.inscripcionesTaller || []).forEach((i) => {
+        if (subidas.has(Number(i.sesionTallerId)) && !(Number(i.precioMiembro) > 0) && !(Number(i.precioPactado) > 0) && i.estadoPago !== 'cancelado') i.precioPactado = 1049;
+      });
+      data._migPrecioTaller1149Ene27 = true;
       changed = true;
     }
     (data.products || []).forEach((p) => {
