@@ -13,7 +13,7 @@ const store = require('./store');
 
 const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL }) : null;
 const SITE = 'https://www.endulcora.com';
-const MAX_AL_DIA = 3; // tope de avisos automaticos por dia (sin contar los de clase en vivo)
+const MAX_AL_DIA = 2; // tope de avisos automaticos por dia (sin contar los de clase en vivo)
 const HORA_INICIO = 9; // no se manda nada antes de las 9 ni despues de las 21 (CDMX)
 const HORA_FIN = 21;
 const NURTURING_HORAS = [11, 18];
@@ -50,6 +50,7 @@ async function init() {
     enviado_en TIMESTAMPTZ DEFAULT now(), total INTEGER DEFAULT 0, ok INTEGER DEFAULT 0, fallidos INTEGER DEFAULT 0, abiertas INTEGER DEFAULT 0)`);
   await q('ALTER TABLE push_subs ADD COLUMN IF NOT EXISTS bienvenida BOOLEAN DEFAULT false');
   await q('ALTER TABLE push_subs ADD COLUMN IF NOT EXISTS ultimo_error TEXT');
+  await q('ALTER TABLE push_subs ADD COLUMN IF NOT EXISTS regalo_revista BOOLEAN DEFAULT false');
   let pub = process.env.VAPID_PUBLIC_KEY || (await getConfig('vapid_public'));
   let priv = process.env.VAPID_PRIVATE_KEY || (await getConfig('vapid_private'));
   if (!pub || !priv) {
@@ -74,14 +75,17 @@ async function suscribir(sub, { userId, plataforma } = {}) {
   setTimeout(() => mandarBienvenidas().catch(() => {}), 1500);
 }
 
-// Bienvenida: le llega una sola vez a cada telefono que activa los avisos
-// (tambien a los que ya estaban activos antes de existir este aviso).
-const BIENVENIDA = { clave: 'bienvenida', titulo: '🧁 ¡Bienvenida a la app de Endulcora!', cuerpo: 'Aquí te avisaremos primero de talleres nuevos, clases en vivo y lugares que se acaban. Toca para ver los talleres de esta semana.', url: SITE + '/calendario?utm_source=app&utm_medium=push&utm_campaign=bienvenida' };
+// Regalo (15 dic 2026): a cada telefono que activa los avisos le llega UNA
+// notificacion con su link personal para descargar la Revista de Diciembre.
+// Tambien a los que ya tenian la app. El link lleva la firma del dispositivo.
+const crypto = require('crypto');
+function firmaRevista(id) { return crypto.createHmac('sha256', String(llaves && llaves.priv)).update('revista:' + id).digest('hex').slice(0, 24); }
+function revistaValida(id, firma) { return !!llaves && /^\d+$/.test(String(id)) && firma === firmaRevista(id); }
 async function mandarBienvenidas() {
-  const subs = (await q('SELECT id, endpoint, p256dh, auth FROM push_subs WHERE activo AND NOT bienvenida')).rows;
+  const subs = (await q('SELECT id, endpoint, p256dh, auth FROM push_subs WHERE activo AND NOT regalo_revista')).rows;
   for (const s of subs) {
-    await q('UPDATE push_subs SET bienvenida = true WHERE id = $1', [s.id]);
-    await mandarA([s], BIENVENIDA);
+    await q('UPDATE push_subs SET regalo_revista = true, bienvenida = true WHERE id = $1', [s.id]);
+    await mandarA([s], { clave: 'regalo-revista', titulo: '🎁 ¡Aquí está tu revista de regalo!', cuerpo: 'Gracias por bajar la app de Endulcora. Toca para descargar la Revista de Diciembre: recetas, costeo e ideas para vender esta Navidad.', url: `${SITE}/app/revista/${s.id}/${firmaRevista(s.id)}` });
   }
   return subs.length;
 }
@@ -174,6 +178,7 @@ function sesionesFuturas(hoy) {
 
 // Clase en vivo (1 h antes y al empezar), segun la config de /admin.
 function avisosClaseEnVivo(t) {
+  return []; // lives cancelados hasta nuevo aviso (11 dic 2026)
   const c = store.getContent();
   if (String(c.clase_mostrar) !== 'true') return [];
   const [hh, mm] = String(c.clase_hora || '19:00').split(':').map((n) => parseInt(n, 10) || 0);
@@ -238,20 +243,78 @@ async function avisoEbookNuevo() {
 }
 
 // Nurturing: 2 al dia, rotando temas con lo que hay vigente en el sitio.
-function opcionesNurturing(t) {
-  const ops = [];
-  const semana = sesionesFuturas(t.fecha).filter((s) => s.fecha <= sumarDias(t.fecha, 7));
-  const porTaller = [...new Map(semana.map((s) => [s.slug, s])).values()];
-  porTaller.forEach((s) => ops.push({ tema: 'taller-' + s.slug, titulo: `👩‍🍳 Esta semana: ${titulo(s.titulo)}`, cuerpo: `${fechaCorta(s.fecha)}${s.sede ? ' en ' + s.sede : ''}. 4 horas de práctica, aparta con $400.`, url: utm(`${SITE}/talleres/${s.slug}`, 'nurturing'), imagen: img(s.fotoUrl) }));
-  if (semana.length) ops.push({ tema: 'semana', titulo: '🔥 Talleres de esta semana', cuerpo: `${porTaller.length} talleres en Nativitas y División. Elige el tuyo y aparta con $400.`, url: utm(SITE + '/calendario', 'nurturing') });
-  ops.push({ tema: 'club', titulo: '💜 Club Endulcora: tu primer mes gratis', cuerpo: 'Recetario del mes, taller en línea, todos los eBooks y 2 talleres al mes a $600.', url: utm(SITE + '/membresia', 'nurturing') });
+// ---- Plan fijo semanal (aprobado 15 dic 2026) ----
+// Un producto protagonista por dia: 11:00 el producto, 18:00 refuerzo.
+// Talleres y membresia cierran en WhatsApp; ebooks, revista y app a su link.
+const WA = 'https://wa.me/5215575933916?text=';
+function wa(txt) { return WA + encodeURIComponent(txt); }
+const COMUNIDAD = 'https://chat.whatsapp.com/F4og9zbWdb32SoMek9rH7J';
+// Jueves: la fecha a rescatar. Primero la que diga config/app-plan.json
+// (rescate: [id de sesion]) que llena el hilo de rescate de fechas; si no,
+// la de 3 a 7 dias con menos inscritos (mismo criterio que el correo de rescate).
+function planApp() { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config', 'app-plan.json'), 'utf8')); } catch (_) { return {}; } }
+function inscritos(id) { return store.getInscripcionesTaller().filter((i) => i.sesionTallerId === id && i.estadoPago !== 'cancelado').length; }
+function fechaARescatar(t) {
+  const futuras = sesionesFuturas(t.fecha);
+  const fijadas = (planApp().rescate || []).map(Number);
+  const f = futuras.find((s) => fijadas.includes(s.id));
+  if (f) return f;
+  const ventana = futuras.filter((s) => s.fecha >= sumarDias(t.fecha, 2) && s.fecha <= sumarDias(t.fecha, 7));
+  return ventana.sort((x, y) => inscritos(x.id) - inscritos(y.id) || x.fecha.localeCompare(y.fecha))[0] || null;
+}
+function avisoRescate(t, tarde) {
+  const s = fechaARescatar(t);
+  if (!s) return null;
+  const nombre = titulo(s.titulo);
+  const cuando = `${fechaCorta(s.fecha)}${s.horario ? ', ' + s.horario : ''}${s.sede ? ' en ' + s.sede : ''}`;
+  const quedan = s.cupoRestante != null ? s.cupoRestante : null;
+  const tit = quedan != null && quedan > 0 && quedan <= 4 ? `🔥 Quedan ${quedan} lugares: ${nombre}` : `🔥 Aún hay lugares: ${nombre}`;
+  const url = wa(`Hola, quiero apartar mi lugar en ${nombre} el ${cuando}`);
+  if (tarde) return { tema: 'jue-2', titulo: `⏰ ${nombre}: aparta hoy`, cuerpo: `${cuando}. Escríbenos y te apartamos tu lugar.`, url, imagen: img(s.fotoUrl) };
+  return { tema: 'jue-1', titulo: tit, cuerpo: `${cuando}. Aparta con $400 por WhatsApp.`, url, imagen: img(s.fotoUrl) };
+}
+function avisoPaquete(tarde) {
+  let pq = null;
+  try { pq = require('./eligeEbooks').paquetes()[0] || null; } catch (_) { pq = null; }
+  const base = SITE + '/elige-tus-ebooks';
+  if (pq && !tarde) return { tema: 'vie-1', titulo: `🎁 ${pq.nombre}`, cuerpo: pq.texto || `${pq.ids.length} ebooks para vender, descarga al momento.`, url: utm(`${base}?eb=${pq.ids.join(',')}`, 'plan-vie') };
+  return { tema: tarde ? 'vie-2' : 'vie-1', titulo: '📚 Elige tus 5 ebooks favoritos por $500', cuerpo: 'Recetas paso a paso con costeo para vender. Descarga al momento.', url: utm(base, 'plan-vie') };
+}
+function ebookDeLaSemana(t) {
   const ebooks = store.getProducts().filter((p) => p.categoria === 'ebook' && !p.oculto && p.slug && !p.esPaquete);
-  if (ebooks.length) {
-    const p = ebooks[(Number(t.fecha.replace(/-/g, '')) + t.hora) % ebooks.length];
-    ops.push({ tema: 'ebook-' + p.id, titulo: `📖 ${p.titulo}`, cuerpo: 'Recetas paso a paso con costeo: PDF + app para tu celular por $150.', url: utm(`${SITE}/ebooks/${p.slug}`, 'nurturing'), imagen: img(p.imagen) });
+  if (!ebooks.length) return null;
+  const tema = (planApp().ebook_semana || '').trim();
+  const fijo = tema && ebooks.find((p) => p.slug === tema);
+  if (fijo) return fijo;
+  // el ebook del primer taller de la semana que tenga ebook con su nombre
+  const semana = sesionesFuturas(t.fecha).filter((s) => s.fecha <= sumarDias(t.fecha, 7));
+  for (const s of semana) {
+    const pal = String(s.titulo || '').toLowerCase().split(/\s+/).filter((w) => w.length > 4);
+    const e = ebooks.find((p) => pal.some((w) => String(p.titulo).toLowerCase().includes(w)));
+    if (e) return e;
   }
-  ops.push({ tema: 'clase-gratis', titulo: '🎁 Clase gratis con el chef', cuerpo: 'Regístrate a la próxima clase demo y llévate ideas para vender más.', url: utm(SITE + '/clase-gratis', 'nurturing') });
-  return ops;
+  return ebooks[Number(t.fecha.replace(/-/g, '')) % ebooks.length];
+}
+function opcionesNurturing(t, tarde = t.hora >= 15) {
+  const club = wa('Hola, quiero información del Club Endulcora');
+  const plan = {
+    1: [{ tema: 'lun-1', titulo: '📅 Ya está el calendario de la semana', cuerpo: 'Elige tu taller en Nativitas o División y aparta por WhatsApp.', url: wa('Hola, quiero ver el calendario de talleres de esta semana') },
+        { tema: 'lun-2', titulo: '👩‍🍳 ¿Cuál te late?', cuerpo: 'Escríbenos y te decimos qué fechas quedan esta semana.', url: wa('Hola, ¿qué talleres tienen esta semana?') }],
+    2: (() => { const e = ebookDeLaSemana(t); return e ? [{ tema: 'mar-1', titulo: `📖 ${e.titulo}`, cuerpo: 'Recetas paso a paso con costeo para vender. $150, descarga al momento.', url: utm(`${SITE}/ebooks/${e.slug}`, 'plan-mar'), imagen: img(e.imagen) },
+        { tema: 'mar-2', titulo: '🍰 Tus recetas, con costeo para vender', cuerpo: `Llévate ${e.titulo} hoy y empieza a preparar tus pedidos.`, url: utm(`${SITE}/ebooks/${e.slug}`, 'plan-mar'), imagen: img(e.imagen) }] : []; })(),
+    3: [{ tema: 'mie-1', titulo: '💜 Club Endulcora: $100 al mes', cuerpo: 'Recetario del mes, revista, todos los ebooks y 2 talleres al mes a $600. Pregúntanos.', url: club },
+        { tema: 'mie-2', titulo: '📰 La revista de Endulcora', cuerpo: 'Recetas, costeo e ideas para vender. Gratis para miembros del Club.', url: club }],
+    4: [avisoRescate(t, false), avisoRescate(t, true)],
+    5: [avisoPaquete(false), avisoPaquete(true)],
+    6: [{ tema: 'sab-1', titulo: '💬 Únete a la Comunidad Endulcora', cuerpo: 'Recetas, tips y avisos de lugares en WhatsApp.', url: COMUNIDAD },
+        { tema: 'sab-2', titulo: '📲 Comparte la app con una amiga', cuerpo: 'Ella también se lleva la Revista de Diciembre de regalo al activar los avisos.', url: utm(SITE + '/instalar-app', 'plan-sab') }],
+    0: [{ tema: 'dom-1', titulo: '⏳ Última llamada de la semana', cuerpo: 'Pregúntanos qué lugares quedan y aparta hoy.', url: wa('Hola, ¿qué lugares quedan esta semana?') },
+        { tema: 'dom-2', titulo: '🌙 Prepárate para la semana', cuerpo: 'Mañana sale el calendario nuevo. Tenlo a la mano en la app.', url: wa('Hola, quiero el calendario de la próxima semana') }],
+  };
+  const hoy = (plan[t.dia] || []).filter(Boolean);
+  const o = hoy[tarde ? 1 : 0] || hoy[0];
+  if (o) return [o];
+  return [{ tema: 'club', titulo: '💜 Club Endulcora: $100 al mes', cuerpo: 'Recetario del mes, revista, todos los ebooks y 2 talleres al mes a $600.', url: club }];
 }
 
 function avisoProgramado(t) {
@@ -270,10 +333,8 @@ function avisoProgramado(t) {
 async function avisoNurturing(t) {
   if (programados().some((x) => x.fecha === t.fecha)) return null; // ese dia manda el nurturing programado
   if (!NURTURING_HORAS.includes(t.hora) || t.min >= 30) return null;
-  const ops = opcionesNurturing(t);
-  if (!ops.length) return null;
-  const recientes = (await q(`SELECT clave FROM push_envios WHERE tipo = 'nurturing' ORDER BY enviado_en DESC LIMIT 6`)).rows.map((r) => r.clave.split('|')[1]);
-  const o = ops.find((x) => !recientes.includes(x.tema)) || ops[0];
+  const o = opcionesNurturing(t)[0];
+  if (!o) return null;
   return { clave: `nurt-${t.fecha}-${t.hora}|${o.tema}`, tipo: 'nurturing', titulo: o.titulo, cuerpo: o.cuerpo, url: o.url, imagen: o.imagen };
 }
 
@@ -282,7 +343,7 @@ async function proximos() {
   const t = ahoraCdmx();
   const prog = programados().filter((x) => `${x.fecha} ${x.hora}` >= `${t.fecha} ${String(t.hora).padStart(2, '0')}:00`).slice(0, 8);
   if (prog.length) return prog.map((x) => ({ tipo: 'nurturing', cuando: `${x.fecha} ${x.hora}`, titulo: x.titulo, cuerpo: x.cuerpo, url: x.url, imagen: x.imagen }));
-  const ops = opcionesNurturing(t).slice(0, 6);
+  const ops = [...opcionesNurturing(t, false), ...opcionesNurturing(t, true)];
   return ops.map((o) => ({ tipo: 'nurturing', titulo: o.titulo, cuerpo: o.cuerpo, url: o.url, imagen: o.imagen }));
 }
 
@@ -298,8 +359,8 @@ async function revisar() {
     if ((await enviadosHoy(t.fecha)) >= MAX_AL_DIA) return;
     const prog = avisoProgramado(t); // el programado sale a su hora, aunque haya salido otro hace poco
     if (prog && (await enviar(prog))) return;
-    if ((await ultimoEnvioHaceMin()) < 120) return; // al menos 2 h entre avisos
-    const candidatos = [avisoCalendarioNuevo, avisoTallerNuevo, avisoEbookNuevo, avisoPocosLugares, avisoNurturing];
+    if ((await ultimoEnvioHaceMin()) < 120) return; // al menos 2 h entre avisos // al menos 2 h entre avisos
+    const candidatos = [avisoNurturing]; // solo el plan fijo semanal (15 dic 2026)
     for (const f of candidatos) {
       const a = await f(t);
       if (a) { await enviar(a); break; }
@@ -328,4 +389,4 @@ async function nurturingPrueba() {
   return { total: subs.length, ...r, aviso: o };
 }
 
-module.exports = { nurturingPrueba, iniciar, clavePublica, suscribir, baja, marcarAbierta, enviar, probar, resumen, setPausa, opcionesNurturing, ahoraCdmx };
+module.exports = { revistaValida, nurturingPrueba, iniciar, clavePublica, suscribir, baja, marcarAbierta, enviar, probar, resumen, setPausa, opcionesNurturing, ahoraCdmx };

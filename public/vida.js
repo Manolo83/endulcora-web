@@ -99,7 +99,7 @@
           return s;
         })
           .then(function(sub){ return fetch('/api/push/suscribir', { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'same-origin', body: JSON.stringify({ subscription: sub, plataforma: esIOS ? 'ios' : (/android/i.test(ua) ? 'android' : 'compu') }) }); })
-          .then(function(){ try{ localStorage.setItem('endulcoraAvisos','1'); }catch(e){} aviso('🎉 ¡Listo! Te avisaremos de talleres nuevos y clases en vivo.'); return true; });
+          .then(function(){ try{ localStorage.setItem('endulcoraAvisos','1'); }catch(e){} aviso('🎉 ¡Listo! En un momento te llega tu Revista de Diciembre de regalo.'); return true; });
       });
     }).catch(function(){ return false; });
   }
@@ -117,7 +117,7 @@
     m.addEventListener('click', function(e){ if (e.target === m || e.target.classList.contains('app-cerrar')) m.remove(); });
     document.body.appendChild(m); return m;
   }
-  var BENEFICIOS = '<div class="app-beneficios"><span>🔔 Talleres nuevos</span><span>🎥 Clases en vivo</span><span>⏳ Últimos lugares</span><span>🛍️ Compra en 1 toque</span></div>';
+  var BENEFICIOS = '<div class="app-beneficios"><span>🔔 Talleres nuevos</span><span>🎁 Revista de regalo</span><span>⏳ Últimos lugares</span><span>🛍️ Compra en 1 toque</span></div>';
 
   function instalar(){
     if (instalada){ activarAvisos().then(function(ok){ if(!ok) aviso('Activa las notificaciones de Endulcora en los ajustes de tu teléfono.'); }); return; }
@@ -131,7 +131,7 @@
         '<ol><li><b>1</b><span>Toca el botón <strong>Compartir</strong> <span style="font-size:1.1rem">⬆️</span> abajo de la pantalla.</span></li><li><b>2</b><span>Elige <strong>«Agregar a inicio»</strong> ➕.</span></li><li><b>3</b><span>Abre <strong>Endulcora</strong> desde tu pantalla y acepta los avisos.</span></li></ol>'+BENEFICIOS);
       return;
     }
-    var m = hoja('<p style="font-size:2rem">🔔</p><h3>Recibe los avisos de Endulcora</h3><p style="margin-top:.4rem;font-size:.9rem;color:rgba(27,7,32,.7)">Te avisamos de talleres nuevos, clases en vivo y lugares que se acaban. Para instalarla como app, en el menú de tu navegador elige <strong>«Instalar app»</strong> o <strong>«Agregar a pantalla de inicio»</strong>.</p>'+BENEFICIOS+'<button type="button" class="app-boton">🔔 Activar avisos</button>');
+    var m = hoja('<p style="font-size:2rem">🔔</p><h3>Recibe los avisos de Endulcora</h3><p style="margin-top:.4rem;font-size:.9rem;color:rgba(27,7,32,.7)">Al activar los avisos te regalamos la Revista de Diciembre, y te avisamos primero cuando se abren lugares en los talleres. Para instalarla como app, en el menú de tu navegador elige <strong>«Instalar app»</strong> o <strong>«Agregar a pantalla de inicio»</strong>.</p>'+BENEFICIOS+'<button type="button" class="app-boton">🔔 Activar avisos</button>');
     m.querySelector('.app-boton').onclick = function(){ m.remove(); activarAvisos(); };
   }
 
@@ -148,7 +148,12 @@
       activarAvisos();
       var alTocar = function(){ document.removeEventListener('pointerdown', alTocar, true); if (Notification.permission === 'default') activarAvisos(); };
       document.addEventListener('pointerdown', alTocar, true);
-      if (!yaAvisos) setTimeout(function(){ if (Notification.permission === 'default') aviso('🔔 Activa los avisos para enterarte de talleres nuevos y clases en vivo.', 'Activar', activarAvisos); }, 4000);
+      if (!yaAvisos) setTimeout(function(){ if (Notification.permission === 'default') aviso('🎁 Activa los avisos y te regalamos la Revista de Diciembre.', 'Activar', activarAvisos); }, 4000);
+    }
+    // Invitacion a bajar la app (15 dic 2026): solo en celular, sin app, una vez por persona.
+    else if (!instalada && /android|iphone|ipad|ipod/i.test(ua) && !/\/instalar-app/.test(location.pathname)) {
+      var vista = false; try { vista = localStorage.getItem('endulcoraInvitaApp') === '1'; } catch(e){}
+      if (!vista) setTimeout(function(){ try{ localStorage.setItem('endulcoraInvitaApp','1'); }catch(e){} aviso('📲 Baja la app de Endulcora y llévate la Revista de Diciembre gratis', 'Bajar la app', function(){ location.href = '/instalar-app'; }); }, 6000);
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', listo); else listo();
