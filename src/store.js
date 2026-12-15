@@ -2951,7 +2951,7 @@ module.exports = {
   getBlogPosts(soloPublicados) {
     const data = load();
     let items = [...data.blogPosts].sort((a, b) => b.id - a.id);
-    if (soloPublicados) items = items.filter((p) => p.publicado);
+    if (soloPublicados) items = items.filter((p) => p.publicado || (p.publicarEn && Date.parse(p.publicarEn) <= Date.now()));
     return items;
   },
   getBlogPost(id) {
@@ -4553,6 +4553,46 @@ module.exports = {
       }
     }
     return { ok: true, revistaToken: data.perfilesClientes[email].revistaToken, regalo: regalo ? { id: regalo.id, token: regalo.descargaToken, titulo: (regalo.items[0] || {}).titulo } : null };
+  },
+  // ---- Revista gratis desde el blog (dic 2026) ----
+  // Quien se registra en una entrada queda en la base (contactosCampana con
+  // etiquetas revista-blog y blog:<slug>) y en su ficha 360 se guarda de que
+  // entrada llego (perfilesClientes[correo].blogOrigenes). La descarga usa el
+  // mismo revistaToken que la encuesta (/encuesta/revista/:token).
+  registrarRevistaBlog({ nombre, whatsapp, correo, entrada, origen }) {
+    const email = String(correo || '').trim().toLowerCase();
+    const txt = (v, n) => String(v || '').trim().slice(0, n);
+    const slugEntrada = txt(entrada, 90).replace(/[^a-z0-9-]/g, '');
+    this.guardarPerfilCliente({ correo: email, origen, formulario: 'revista-blog' });
+    const data = load();
+    const p = data.perfilesClientes[email];
+    if (!p) return { error: 'Escribe un correo válido.' };
+    if (!p.revistaToken) p.revistaToken = crypto.randomBytes(18).toString('hex');
+    if (txt(nombre, 80)) p.nombre = txt(nombre, 80);
+    const tel = String(whatsapp || '').replace(/\D/g, '').slice(-10);
+    if (tel.length === 10) p.telefono = tel;
+    if (!Array.isArray(p.blogOrigenes)) p.blogOrigenes = [];
+    if (slugEntrada) {
+      p.blogOrigenes.push({ entrada: slugEntrada, fecha: new Date().toISOString() });
+      p.blogOrigenes = p.blogOrigenes.slice(-30);
+      if (!p.primerBlog) p.primerBlog = slugEntrada;
+      const post = data.blogPosts.find((x) => x.slug === slugEntrada);
+      if (post) { post.stats = post.stats || {}; post.stats.registros = (post.stats.registros || 0) + 1; }
+    }
+    upsertContactoCampana(data, { email, nombre: txt(nombre, 80), telefono: tel, etiquetas: ['revista-blog', ...(slugEntrada ? [`blog:${slugEntrada}`] : [])] });
+    save(data);
+    return { ok: true, revistaToken: p.revistaToken };
+  },
+  // Contador por entrada: vistas y clics a cada punto de venta.
+  contarBlog(slug, tipo) {
+    const data = load();
+    const post = data.blogPosts.find((x) => x.slug === slug);
+    if (!post) return;
+    post.stats = post.stats || {};
+    const k = ['vista', 'taller', 'ebook', 'membresia'].includes(tipo) ? tipo : null;
+    if (!k) return;
+    post.stats[k] = (post.stats[k] || 0) + 1;
+    save(data);
   },
   tokenRevistaValido(token) {
     const t = String(token || '');
