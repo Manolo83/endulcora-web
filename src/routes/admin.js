@@ -2465,6 +2465,23 @@ router.get('/api/clientes/ficha', requireAdmin, (req, res) => {
   res.json(f);
 });
 
+// Encuesta del emprendedor: lista y conteos (?formato=csv).
+router.get('/api/encuesta-emprendedor', requireAdminOLectura, (req, res) => {
+  const filas = store.getEncuestasEmprendedor();
+  if (req.query.formato === 'csv') {
+    const cols = ['fecha', 'nombre', 'email', 'telefono', 'alcaldia', 'cumple', 'edad', 'negocio', 'tipoNegocio', 'comoCalcula', 'dificultades', 'pagaria', 'talleres', 'tallerOtro', 'horarios', 'comoNosConocio'];
+    const q = (v) => `"${String(Array.isArray(v) ? v.join(' | ') : (v ?? '')).replace(/"/g, '""')}"`;
+    res.type('text/csv').set('Content-Disposition', 'attachment; filename="encuesta-emprendedor.csv"');
+    return res.send('\ufeff' + [cols.join(','), ...filas.map((f) => cols.map((c) => q(f[c])).join(','))].join('\n'));
+  }
+  const contar = (campo) => {
+    const m = {};
+    filas.forEach((f) => [].concat(f[campo] || []).forEach((v) => { if (v) m[v] = (m[v] || 0) + 1; }));
+    return Object.entries(m).sort((x, y) => y[1] - x[1]);
+  };
+  res.json({ total: filas.length, conteos: { negocio: contar('negocio'), comoCalcula: contar('comoCalcula'), dificultades: contar('dificultades'), pagaria: contar('pagaria'), talleres: contar('talleres'), horarios: contar('horarios'), edad: contar('edad'), comoNosConocio: contar('comoNosConocio') }, filas });
+});
+
 router.get('/api/clientes/lista', requireAdmin, (req, res) => {
   const r = store.getClientes360(req.query);
   if (req.query.formato === 'csv') {

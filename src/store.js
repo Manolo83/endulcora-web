@@ -4515,6 +4515,50 @@ module.exports = {
     save(data);
     return p;
   },
+  // ---- Encuesta del emprendedor (/encuesta, dic 2026) ----
+  // Valida la herramienta de costos (membresia plus), pregunta que talleres
+  // buscan y completa la ficha 360. Regalo: 1 eBook por correo, como pedido
+  // de $0 aprobado (regaloEncuesta) que se descarga en /api/pedidos/:id/ebooks.
+  guardarEncuestaEmprendedor({ correo, nombre, whatsapp, encuesta, perfil, aceptaPromociones, ebookId, origen }) {
+    const email = String(correo || '').trim().toLowerCase();
+    if (!email || !email.includes('@')) return { error: 'Escribe tu correo: ahí te mandamos tu eBook.' };
+    const txt = (v, n) => String(v || '').trim().slice(0, n);
+    const lista = (v, n) => (Array.isArray(v) ? v.map((x) => txt(x, 60)).filter(Boolean).slice(0, n) : []);
+    const e = encuesta || {};
+    const respuesta = {
+      negocio: txt(e.negocio, 30), tipoNegocio: txt(e.tipoNegocio, 120), comoCalcula: txt(e.comoCalcula, 30),
+      dificultades: lista(e.dificultades, 8), pagaria: txt(e.pagaria, 30), talleres: lista(e.talleres, 12),
+      tallerOtro: txt(e.tallerOtro, 160), horarios: lista(e.horarios, 8), edad: txt(e.edad, 10), comoNosConocio: txt(e.comoNosConocio, 40),
+      fecha: new Date().toISOString(),
+    };
+    const pf = perfil || {};
+    const motivo = respuesta.negocio === 'tengo' ? 'negocio' : respuesta.negocio === 'quiero' ? 'vender' : respuesta.negocio === 'gusto' ? 'gusto' : '';
+    this.guardarPerfilCliente({ correo: email, alcaldia: pf.alcaldia, motivo, cumpleDia: pf.cumpleDia, cumpleMes: pf.cumpleMes, origen, formulario: 'encuesta-emprendedor' });
+    const data = load();
+    const p = data.perfilesClientes[email];
+    p.encuesta = respuesta;
+    if (txt(nombre, 80)) p.nombre = txt(nombre, 80);
+    const tel = String(whatsapp || '').replace(/\D/g, '').slice(-10);
+    if (tel.length === 10) p.telefono = tel;
+    if (aceptaPromociones) upsertContactoCampana(data, { email, nombre: txt(nombre, 80), telefono: tel, etiquetas: ['encuesta-emprendedor'] });
+    save(data);
+    // Regalo: uno por correo.
+    let regalo = data.orders.find((o) => o.regaloEncuesta && String(o.email).toLowerCase() === email) || null;
+    if (!regalo && ebookId) {
+      const prod = data.products.find((x) => x.id === Number(ebookId));
+      if (prod) {
+        const o = this.addOrder({ items: [{ tipo: 'producto', itemId: prod.id, titulo: prod.titulo, precio: 0, cantidad: 1 }], total: 0, email, telefono: tel || null, viewToken: crypto.randomBytes(24).toString('hex') });
+        regalo = this.updateOrder(o.id, { estado: 'aprobado', regaloEncuesta: true, descargaToken: crypto.randomBytes(24).toString('hex') });
+      }
+    }
+    return { ok: true, regalo: regalo ? { id: regalo.id, token: regalo.descargaToken, titulo: (regalo.items[0] || {}).titulo } : null };
+  },
+  getEncuestasEmprendedor() {
+    const data = load();
+    return Object.entries(data.perfilesClientes || {}).filter(([, p]) => p.encuesta)
+      .map(([email, p]) => ({ email, nombre: p.nombre || '', telefono: p.telefono || '', alcaldia: p.alcaldia || '', cumple: p.cumpleMes ? `${p.cumpleDia}/${p.cumpleMes}` : '', ...p.encuesta }))
+      .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+  },
   // Ficha 360: junta en una sola vista todo lo que la persona ha hecho.
   getFichaCliente(correo) {
     const email = String(correo || '').trim().toLowerCase();

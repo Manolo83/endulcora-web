@@ -106,6 +106,7 @@ app.use('/api/checkout/preference', checkoutLimiter);
 app.use('/api/checkout/buen-fin', checkoutLimiter);
 app.use('/api/checkout/elige-ebooks', checkoutLimiter);
 // Contador del embudo de /elige-tus-ebooks: pocos eventos por visita.
+app.use('/api/encuesta', rateLimit({ windowMs: 10 * 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false }));
 app.use('/api/elige-ebooks/evento', rateLimit({ windowMs: 10 * 60 * 1000, max: 40, standardHeaders: true, legacyHeaders: false }));
 // Tambien pide la contraseña de la cuenta: mismo limite que el login.
 app.use('/api/checkout/acceso-anticipado', clienteAuthLimiter);
@@ -370,6 +371,11 @@ app.post('/resena', express.urlencoded({ extended: false }), (req, res) => {
 // (sin link en el menu).
 app.get('/buen-fin', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'buen-fin.html'));
+});
+
+// Encuesta del emprendedor (regalo: 1 eBook). Ver guardarEncuestaEmprendedor.
+app.get(['/encuesta', '/encuesta-emprendedor'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'encuesta.html'));
 });
 
 // Elige tus eBooks: 1 por $150 o 5 por $500 (ver src/eligeEbooks.js).

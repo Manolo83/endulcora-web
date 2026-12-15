@@ -153,10 +153,21 @@ function bloqueMembresiaTaller() {
     </div>`;
 }
 
+// Invitacion a la encuesta del emprendedor (ficha 360 + regalo de eBook).
+function bloqueEncuestaTaller(correo) {
+  const url = `https://www.endulcora.com/encuesta?e=${encodeURIComponent(correo || '')}&utm_source=correo&utm_medium=email&utm_campaign=confirmacion_taller`;
+  return `
+    <div style="margin:22px 0 4px;border:2px dashed #7A2E7E;border-radius:16px;padding:18px 20px;background:#F7F1FB;">
+      <p style="margin:0;font-size:19px;font-weight:700;color:#4A1650;">🎁 Un eBook de regalo por 2 minutos</p>
+      <p style="margin:8px 0 0;font-size:14px;line-height:1.6;">Cuéntanos qué talleres te gustaría tomar y cómo cocinas o vendes. Al terminar eliges el eBook que quieras, gratis.</p>
+      <p style="margin:16px 0 0;"><a href="${url}" style="display:inline-block;background:#7A2E7E;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px;font-size:14px;">CONTESTAR Y ELEGIR MI EBOOK →</a></p>
+    </div>`;
+}
+
 // Correo 9 del plan de ventas (tambien se usa para la vista previa en /admin).
 function correoConfirmacionPagoTaller({
   nombre, taller, fecha, horario, sede, direccion, mapaLink, queAprendes,
-  tipoPago, saldo, comunidadLink, numeroWhatsapp, arteUrl,
+  tipoPago, saldo, comunidadLink, numeroWhatsapp, arteUrl, correo,
 }) {
   const fechaLegible = fecha
     ? new Date(`${fecha}T00:00:00`).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -168,6 +179,7 @@ function correoConfirmacionPagoTaller({
     ${tipoPago === 'anticipo' && saldo ? `<p>Recuerda que el resto (<strong>$${formatoMonto(saldo)}</strong>) se paga el día del taller.</p>` : ''}
     <p>Lleva mandil, cofia o paliacate y recipientes para llevarte lo que prepares.</p>
     ${queAprendes ? `<p style="font-size:14px;"><strong>Qué aprenderás:</strong> ${escapeHtml(queAprendes)}</p>` : ''}
+    ${bloqueEncuestaTaller(correo)}
     ${bloqueMembresiaTaller()}`;
   return {
     asunto: `Tu taller de ${taller || 'Endulcora'} está confirmado`,
@@ -176,7 +188,7 @@ function correoConfirmacionPagoTaller({
 }
 
 async function enviarCorreoConfirmacionPagoTaller({ to, ...datos }) {
-  const { asunto, html } = correoConfirmacionPagoTaller(datos);
+  const { asunto, html } = correoConfirmacionPagoTaller({ correo: to, ...datos });
   await enviarCorreoHtml({ to, asunto, html });
 }
 
