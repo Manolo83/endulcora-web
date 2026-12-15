@@ -1128,7 +1128,7 @@ router.post('/encuesta', (req, res) => {
   if (b.ebookId && !eligeEbooks.ebooks().some((p) => p.id === Number(b.ebookId))) return res.status(400).json({ error: 'Ese eBook ya no está disponible. Elige otro.' });
   const r = store.guardarEncuestaEmprendedor(b);
   if (r.error) return res.status(400).json({ error: r.error });
-  res.json({ ok: true, link: r.regalo ? `/api/pedidos/${r.regalo.id}/ebooks?token=${r.regalo.token}` : null, titulo: r.regalo ? r.regalo.titulo : null });
+  res.json({ ok: true, link: r.regalo ? `/api/pedidos/${r.regalo.id}/ebooks?token=${r.regalo.token}` : null, titulo: r.regalo ? r.regalo.titulo : null, revista: `/encuesta/revista/${r.revistaToken}` });
 });
 
 module.exports = router;

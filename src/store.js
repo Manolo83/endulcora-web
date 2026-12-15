@@ -4537,6 +4537,7 @@ module.exports = {
     const data = load();
     const p = data.perfilesClientes[email];
     p.encuesta = respuesta;
+    if (!p.revistaToken) p.revistaToken = crypto.randomBytes(18).toString('hex');
     if (txt(nombre, 80)) p.nombre = txt(nombre, 80);
     const tel = String(whatsapp || '').replace(/\D/g, '').slice(-10);
     if (tel.length === 10) p.telefono = tel;
@@ -4551,7 +4552,11 @@ module.exports = {
         regalo = this.updateOrder(o.id, { estado: 'aprobado', regaloEncuesta: true, descargaToken: crypto.randomBytes(24).toString('hex') });
       }
     }
-    return { ok: true, regalo: regalo ? { id: regalo.id, token: regalo.descargaToken, titulo: (regalo.items[0] || {}).titulo } : null };
+    return { ok: true, revistaToken: data.perfilesClientes[email].revistaToken, regalo: regalo ? { id: regalo.id, token: regalo.descargaToken, titulo: (regalo.items[0] || {}).titulo } : null };
+  },
+  tokenRevistaValido(token) {
+    const t = String(token || '');
+    return t.length >= 20 && Object.values(load().perfilesClientes || {}).some((p) => p.revistaToken === t);
   },
   getEncuestasEmprendedor() {
     const data = load();

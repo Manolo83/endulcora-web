@@ -381,6 +381,12 @@ app.get(['/encuesta', '/encuesta-emprendedor'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'encuesta.html'));
 });
 
+// Revista de diciembre de regalo por contestar la encuesta.
+app.get('/encuesta/revista/:token', (req, res) => {
+  if (!store.tokenRevistaValido(req.params.token)) return res.status(404).send('Enlace no válido.');
+  res.download(path.join(__dirname, 'seed-archivos', 'revista-mensual', 'Endulcora_Revista_N02_Diciembre2026.pdf'), 'Endulcora_Revista_Diciembre_2026.pdf');
+});
+
 // Elige tus eBooks: 1 por $150 o 5 por $500 (ver src/eligeEbooks.js).
 app.get(['/elige-tus-ebooks', '/paquete-ebooks'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'elige-tus-ebooks.html'));
