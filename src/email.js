@@ -22,7 +22,11 @@ function resendClient() {
   if (!apiKey) return null;
   const client = new Resend(apiKey);
   const send = client.emails.send.bind(client.emails);
-  client.emails.send = (payload, ...rest) => send(payload && payload.attachments ? { ...payload, attachments: adjuntosLocales(payload.attachments) } : payload, ...rest);
+  client.emails.send = (payload, ...rest) => {
+    let p = payload && payload.attachments ? { ...payload, attachments: adjuntosLocales(payload.attachments) } : payload;
+    if (p && p.html) p = { ...p, html: require('./rastreoCorreo').marcarHtml(p.html) };
+    return send(p, ...rest);
+  };
   return client;
 }
 

@@ -2459,10 +2459,21 @@ router.post('/api/campanas/importar', requireAdmin, uploadCSV.single('file'), (r
   res.status(201).json(resultado);
 });
 
-router.get('/api/clientes/ficha', requireAdmin, (req, res) => {
+router.get('/api/clientes/ficha', requireAdmin, async (req, res) => {
   const f = store.getFichaCliente(req.query.email);
   if (!f) return res.status(400).json({ error: 'Escribe un correo.' });
+  try {
+    const ev = f.contacto ? await require('../rastreoCorreo').resumenContacto(f.contacto.id) : null;
+    if (ev) {
+      const camp = new Map(store.getCampanasCorreo().map((c) => [c.id, c.asunto]));
+      f.correos = ev.map((e) => ({ ...e, asunto: camp.get(e.campana_id) || `Campaña ${e.campana_id}` }));
+    }
+  } catch (e) { /* sin medicion no se rompe la ficha */ }
   res.json(f);
+});
+
+router.get('/api/campanas/medicion', requireAdmin, async (req, res) => {
+  try { res.json(await require('../rastreoCorreo').resumenCampanas()); } catch (e) { res.json({}); }
 });
 
 // Encuesta del emprendedor: lista y conteos (?formato=csv).
@@ -2482,8 +2493,16 @@ router.get('/api/encuesta-emprendedor', requireAdminOLectura, (req, res) => {
   res.json({ total: filas.length, conteos: { negocio: contar('negocio'), comoCalcula: contar('comoCalcula'), dificultades: contar('dificultades'), pagaria: contar('pagaria'), talleres: contar('talleres'), horarios: contar('horarios'), edad: contar('edad'), comoNosConocio: contar('comoNosConocio') }, filas });
 });
 
-router.get('/api/clientes/lista', requireAdmin, (req, res) => {
-  const r = store.getClientes360(req.query);
+router.get('/api/clientes/lista', requireAdmin, async (req, res) => {
+  const filtros = { ...req.query };
+  if (['abrio', 'clic', 'nunca'].includes(req.query.correo)) {
+    try {
+      const ids = await require('../rastreoCorreo').contactosCon(req.query.correo === 'clic' ? 'clic' : 'abrio', req.query.campana);
+      const porCorreo = new Map(store.getContactosCampana().map((c) => [c.email, c.id]));
+      filtros.filtroCorreo = (email) => { const id = porCorreo.get(email); const si = id != null && ids.has(id); return req.query.correo === 'nunca' ? !si : si; };
+    } catch (e) { /* sin base, sin filtro */ }
+  }
+  const r = store.getClientes360(filtros);
   if (req.query.formato === 'csv') {
     const esc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
     const filas = [['nombre', 'email', 'telefono', 'alcaldia', 'para_que_cocina', 'cumple', 'gastado', 'compras', 'talleres']]
