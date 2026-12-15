@@ -141,7 +141,7 @@ body { background: #FBF4E9; }
       <div class="cal-sede rounded-3xl p-5"><p class="font-bebas text-sm tracking-[.3em] text-flama">Sede 1</p><p class="font-display text-2xl text-crema">📍 Nativitas</p><p class="mt-1 text-sm text-crema/70">Talleres entre semana y fin de semana, mañana y tarde.</p></div>
       <div class="cal-sede rounded-3xl p-5"><p class="font-bebas text-sm tracking-[.3em] text-flama">Sede 2</p><p class="font-display text-2xl text-crema">📍 División del Norte</p><p class="mt-1 text-sm text-crema/70">Otros talleres cada semana: elige el que te quede.</p></div>
       <div class="grid grid-cols-3 gap-3 text-center">
-        <div class="cal-dato rounded-2xl p-3"><p class="font-display text-2xl text-flama">$1,049</p><p class="font-ui text-[10px] uppercase tracking-widest text-crema/60">por taller</p></div>
+        <div class="cal-dato rounded-2xl p-3"><p class="font-display text-2xl text-flama"><span id="precioTallerCal">$1,049</span><script>if(new Date()>=new Date("2027-01-01T00:00:00-06:00"))document.getElementById("precioTallerCal").textContent="$1,149";</script></p><p class="font-ui text-[10px] uppercase tracking-widest text-crema/60">por taller</p></div>
         <div class="cal-dato rounded-2xl p-3"><p class="font-display text-2xl text-flama">$400</p><p class="font-ui text-[10px] uppercase tracking-widest text-crema/60">apartas</p></div>
         <div class="cal-dato rounded-2xl p-3"><p class="font-display text-2xl text-flama">4 h</p><p class="font-ui text-[10px] uppercase tracking-widest text-crema/60">de práctica</p></div>
       </div>
