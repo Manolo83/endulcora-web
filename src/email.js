@@ -1589,7 +1589,74 @@ async function enviarCorreoExpressEbooks({ to, ...datos }) {
   if (error) throw new Error(error.message || 'Resend rechazó el correo.');
 }
 
+// ---- Seguimiento de eBooks sin pagar (src/eligeEbooks.js) ----
+// tipo "ultimas": 4 h antes de que venza el precio expres, mismo link.
+// tipo "recordatorio": a los 3 dias, precio normal, sin descuento nuevo.
+function htmlCorreoSeguimientoEbooks({ tipo, nombre, siteUrl, link, elegidos = [], normal, express, tamano, hasta, unsubscribeUrl }) {
+  const $ = (n) => `$${Number(n).toLocaleString('es-MX', { maximumFractionDigits: 2 })}`;
+  const hola = nombre ? `Hola, ${escapeHtml(String(nombre).split(' ')[0])}:` : 'Hola:';
+  const n = elegidos.length;
+  const calc = (p) => Math.floor(n / tamano) * p.precioPaquete + (n % tamano) * p.precioUno;
+  const ultimas = tipo === 'ultimas';
+  const precio = calc(ultimas ? express : normal);
+  const antes = calc(normal);
+  const fin = hasta ? new Date(hasta) : null;
+  const hora = fin ? fin.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Mexico_City' }) : '';
+  const urlImg = (e) => (e.imagen ? (/^https?:\/\//.test(e.imagen) ? e.imagen : `${siteUrl}${e.imagen}`) : '');
+  const lista = elegidos.map((e) => {
+    const img = urlImg(e);
+    return `<tr><td width="56" valign="middle" style="padding:6px 0;">${img ? `<img src="${escapeHtml(img)}" alt="" width="48" style="display:block;width:48px;height:auto;border-radius:6px;border:0;">` : '<div style="width:48px;height:64px;border-radius:6px;background:#4E1454;"></div>'}</td>
+      <td valign="middle" style="padding:6px 0 6px 8px;font-size:14px;font-weight:700;color:#4E1454;">${escapeHtml(e.titulo)}</td></tr>`;
+  }).join('');
+  const etiqueta = ultimas ? 'ÚLTIMAS HORAS · PRECIO EXPRÉS' : 'TUS EBOOKS SIGUEN AQUÍ';
+  const titulo = ultimas ? 'Tu precio exprés se acaba hoy' : '¿Se te pasó terminar tu compra?';
+  const sub = ultimas ? `Vence a las ${escapeHtml(hora)} (hora de CDMX).` : 'Te guardamos tu selección para que la termines en un minuto.';
+  const texto = ultimas
+    ? `Te quedan pocas horas para llevarte ${n === 1 ? 'tu eBook' : 'tus eBooks'} con el precio exprés. Después regresan a ${$(normal.precioUno)} c/u o ${tamano} por ${$(normal.precioPaquete)}.`
+    : `Hace unos días elegiste ${n === 1 ? 'este eBook' : 'estos eBooks'} y el pago se quedó a medias. Cada uno trae más de 50 recetas probadas y el modelo de negocio para venderlas esta temporada.`;
+  const boton = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:4px 0 18px;"><a href="${escapeHtml(link)}" style="display:inline-block;background:#F5A623;color:#1B0720;font-weight:800;font-size:15px;text-decoration:none;padding:15px 30px;border-radius:999px;">${ultimas ? 'Terminar antes de que venza →' : 'Terminar mi compra →'}</a></td></tr></table>`;
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titulo}</title></head>
+<body style="margin:0;padding:0;background:#FBF4E9;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FBF4E9;"><tr><td align="center" style="padding:20px 10px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;font-family:Arial,sans-serif;color:#1B0720;">
+  <tr><td style="background:#4E1454;padding:30px 24px;text-align:center;">
+    <div style="display:inline-block;background:#C8312B;color:#fff;font-size:10px;font-weight:700;letter-spacing:.16em;padding:4px 12px;border-radius:999px;">${etiqueta}</div>
+    <div style="font-size:30px;line-height:1.05;font-weight:800;color:#FBF4E9;margin-top:12px;">${titulo}</div>
+    <div style="font-size:15px;color:#e9dcea;margin-top:10px;">${sub}</div>
+  </td></tr>
+  <tr><td style="padding:24px 22px 6px;font-size:15px;line-height:1.6;">
+    <p style="margin:0 0 12px;">${hola}</p>
+    <p style="margin:0 0 14px;">${texto}</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FBF4E9;border-radius:14px;"><tr><td style="padding:10px 14px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${lista}</table>
+      <div style="border-top:1px solid #eadfe9;margin-top:6px;padding-top:8px;font-size:15px;">${ultimas && antes > precio ? `<span style="color:#8a7d8d;text-decoration:line-through;">${$(antes)}</span> &nbsp;` : ''}<b style="font-size:20px;color:#C8312B;">${$(precio)}</b></div>
+    </td></tr></table>
+    <div style="height:16px;"></div>
+    ${boton}
+    <p style="margin:0 0 16px;font-size:13px;color:#6b5e6e;">Pagas con tarjeta, OXXO o transferencia y te llegan al momento a tu correo, en PDF para siempre.</p>
+  </td></tr>
+  <tr><td style="padding:6px 24px 26px;text-align:center;font-size:11px;line-height:1.55;color:#8a7d8d;">
+    Recibiste este correo porque empezaste una compra en endulcora.com.<br><a href="${unsubscribeUrl}" style="color:#8a7d8d;">Dejar de recibir estos correos</a>
+  </td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+async function enviarCorreoSeguimientoEbooks({ to, ...datos }) {
+  const client = resendClient();
+  if (!client) throw new Error('El envío de correos todavía no está configurado.');
+  const from = process.env.RESEND_FROM || 'Endulcora <onboarding@resend.dev>';
+  const subject = datos.tipo === 'ultimas' ? '⏳ Últimas horas: tu precio exprés de eBooks se acaba hoy' : 'Tus eBooks siguen esperándote 📚';
+  const { error } = await client.emails.send({
+    from, to, subject,
+    html: htmlCorreoSeguimientoEbooks(datos),
+    headers: { 'List-Unsubscribe': `<${datos.unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+  });
+  if (error) throw new Error(error.message || 'Resend rechazó el correo.');
+}
+
 module.exports = {
+  enviarCorreoSeguimientoEbooks,
+  htmlCorreoSeguimientoEbooks,
   htmlCorreoExpressEbooks,
   enviarCorreoExpressEbooks,
   enviarCorreoMembresiaSuspendida,

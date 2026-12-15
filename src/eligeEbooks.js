@@ -7,6 +7,12 @@
 // pagina o desde la ficha de un eBook) le llega UN correo, una hora despues,
 // con un link personal: sus mismos eBooks con precio expres durante 24 h.
 // El servidor revisa el link y la hora al cobrar.
+//
+// Flujo de seguimiento (14 dic 2026, "haz un flujo de mails y automatizalo"):
+// correo 2 "ultimas horas" 4 h antes de que venza el precio expres (mismo
+// link) y correo 3 a los 3 dias, con precio normal, si sigue sin pagar. Sin
+// descuentos nuevos. elige_recordatorio_excluir (contenido) = correos que
+// pagaron por fuera (transferencia) y no deben recibirlos.
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -186,6 +192,106 @@ async function revisarCarritos(ahora = new Date()) {
   return { enviados };
 }
 
+// ---- Seguimiento: ultimas horas del expres y recordatorio a 3 dias ----
+function excluidos(c = store.getContent()) {
+  return new Set(String(c.elige_recordatorio_excluir || '').split(/[\s,;]+/).map((x) => x.trim().toLowerCase()).filter(Boolean));
+}
+
+function pedidosEbooksPendientes(pedidos, porId) {
+  const ultimo = new Map();
+  pedidos
+    .filter((o) => ['pendiente', 'en_proceso'].includes(o.estado) && o.email && o.promo !== 'buen-fin')
+    .filter((o) => (o.items || []).some((i) => i.tipo === 'producto' && esEbook(i.itemId, porId))
+      && (o.items || []).every((i) => i.tipo === 'producto' && (esEbook(i.itemId, porId) || !(Number(i.precio) > 0))))
+    .forEach((o) => {
+      const k = o.email.toLowerCase();
+      const p = ultimo.get(k);
+      if (!p || new Date(o.createdAt) > new Date(p.createdAt)) ultimo.set(k, o);
+    });
+  return [...ultimo.values()];
+}
+
+function comproDespues(pedidos, o) {
+  const k = o.email.toLowerCase();
+  return pedidos.some((x) => x.estado === 'aprobado' && x.email && x.email.toLowerCase() === k && new Date(x.createdAt) >= new Date(o.createdAt));
+}
+
+function candidatosSeguimiento(ahora = new Date()) {
+  const porId = new Map(ebooks().map((e) => [e.id, e]));
+  const pedidos = store.getOrders();
+  const fuera = excluidos();
+  const t = ahora.getTime();
+  const ultimas = [];
+  const recordatorio = [];
+  for (const o of pedidosEbooksPendientes(pedidos, porId)) {
+    const k = o.email.toLowerCase();
+    if (fuera.has(k) || comproDespues(pedidos, o)) continue;
+    if (o.expressHasta && o.expressToken && o.expressEnviadoAt && !o.expressOmitido && !o.ultimasHorasAt) {
+      const fin = new Date(o.expressHasta).getTime();
+      if (t >= fin - 4 * 3600 * 1000 && t < fin - 15 * 60 * 1000) ultimas.push(o);
+    }
+    const creado = new Date(o.createdAt).getTime();
+    if (!o.recordatorio3dAt && t >= creado + 72 * 3600 * 1000 && t <= creado + 7 * 24 * 3600 * 1000) recordatorio.push(o);
+  }
+  return { ultimas, recordatorio };
+}
+
+let siguiendo = false;
+async function revisarSeguimiento(ahora = new Date()) {
+  const c = config();
+  if (!c.activo || store.getContent().elige_seguimiento_activo === 'false' || siguiendo) return { ultimas: 0, recordatorio: 0 };
+  siguiendo = true;
+  const cuenta = { ultimas: 0, recordatorio: 0 };
+  try {
+    const { enviarCorreoSeguimientoEbooks } = require('./email');
+    const revisarPagos = require('./revisarPagos');
+    const client = require('./routes/checkout').mpClient();
+    const porId = new Map(ebooks().map((e) => [e.id, e]));
+    const { SITE_URL } = require('./config');
+    const { ultimas, recordatorio } = candidatosSeguimiento(ahora);
+    const tareas = [...ultimas.map((o) => ['ultimas', o]), ...recordatorio.map((o) => ['recordatorio', o])];
+    for (const [tipo, order] of tareas) {
+      const campo = tipo === 'ultimas' ? 'ultimasHorasAt' : 'recordatorio3dAt';
+      try {
+        if (client) {
+          const r = await revisarPagos.revisarPedido(order, { client, ahora, marcarAbandonados: false });
+          if (r.resultado !== 'sin_pago') continue;
+        }
+        const correo = order.email.toLowerCase();
+        const contacto = store.getContactosCampana().find((x) => x.email === correo);
+        if (contacto && contacto.activo === false) { store.updateOrder(order.id, { [campo]: new Date().toISOString() }); continue; }
+        const elegidos = (order.items || []).map((i) => porId.get(Number(i.itemId))).filter(Boolean)
+          .map((e) => ({ id: e.id, titulo: e.titulo, imagen: e.imagen || '' }));
+        if (!elegidos.length) continue;
+        const ids = elegidos.map((e) => e.id).join(',');
+        const link = tipo === 'ultimas'
+          ? `${SITE_URL}/elige-tus-ebooks?express=${order.id}.${order.expressToken}&eb=${ids}`
+          : `${SITE_URL}/elige-tus-ebooks?eb=${ids}`;
+        await enviarCorreoSeguimientoEbooks({
+          tipo,
+          to: correo,
+          nombre: contacto ? contacto.nombre : '',
+          siteUrl: SITE_URL,
+          link,
+          elegidos,
+          normal: { precioUno: c.precioUno, precioPaquete: c.precioPaquete },
+          express: c.express,
+          tamano: c.tamano,
+          hasta: order.expressHasta,
+          unsubscribeUrl: contacto ? `${SITE_URL}/desuscribir?id=${contacto.id}&token=${contacto.unsubToken}` : `${SITE_URL}/`,
+        });
+        store.updateOrder(order.id, { [campo]: new Date().toISOString() });
+        cuenta[tipo] += 1;
+      } catch (err) {
+        console.error(`[eligeEbooks] Seguimiento ${tipo} (pedido ${order.id}):`, err.message);
+      }
+    }
+  } finally {
+    siguiendo = false;
+  }
+  return cuenta;
+}
+
 
 // ---- Muestras, más vendidos, paquetes por tema y opiniones ----
 // Paginas de muestra en public/img/muestras/<slug>-1..3.webp (las genera
@@ -289,6 +395,8 @@ function resumen() {
     ingreso: aprobados.reduce((a, o) => a + (Number(o.total) || 0), 0),
     expressEnviados: pedidos.filter((o) => o.expressEnviadoAt && !o.expressOmitido).length,
     expressRecuperados: express.length,
+    ultimasHorasEnviados: pedidos.filter((o) => o.ultimasHorasAt).length,
+    recordatorio3dEnviados: pedidos.filter((o) => o.recordatorio3dAt).length,
     expressIngreso: express.reduce((a, o) => a + (Number(o.total) || 0), 0),
   };
 }
@@ -297,6 +405,8 @@ function iniciar() {
   setInterval(() => { try { guardarEmbudo(); } catch (e) { console.error('[eligeEbooks] embudo:', e.message); } }, 10 * 60 * 1000).unref();
   setTimeout(() => revisarCarritos().catch(() => {}), 5 * 60 * 1000);
   setInterval(() => revisarCarritos().catch(() => {}), 10 * 60 * 1000);
+  setTimeout(() => revisarSeguimiento().catch(() => {}), 7 * 60 * 1000);
+  setInterval(() => revisarSeguimiento().catch(() => {}), 10 * 60 * 1000);
 }
 
-module.exports = { FOTOS, muestras, masVendidos, paquetes, opiniones, registrarPaso, guardarEmbudo, resumenEmbudo, PROMO, config, ebooks, calcular, repartir, pedidoExpress, preciosPara, candidatos, revisarCarritos, resumen, iniciar };
+module.exports = { FOTOS, muestras, masVendidos, paquetes, opiniones, registrarPaso, guardarEmbudo, resumenEmbudo, PROMO, config, ebooks, calcular, repartir, pedidoExpress, preciosPara, candidatos, revisarCarritos, candidatosSeguimiento, revisarSeguimiento, resumen, iniciar };
