@@ -330,13 +330,35 @@ function conProductoRelacionado(post) {
 }
 
 router.get('/blog', (req, res) => {
-  res.json(store.getBlogPosts(true).map(conProductoRelacionado));
+  const blogRevista = require('../blogRevista');
+  res.set('Cache-Control', 'no-store').json(store.getBlogPosts(true).map((p) => blogRevista.publica(p)));
 });
 
 router.get('/blog/:slug', (req, res) => {
+  const blogRevista = require('../blogRevista');
   const post = store.getBlogPostBySlug(req.params.slug);
-  if (!post || !post.publicado) return res.status(404).json({ error: 'No se encontró esa entrada.' });
-  res.json(conProductoRelacionado(post));
+  if (!blogRevista.visible(post)) return res.status(404).json({ error: 'No se encontró esa entrada.' });
+  res.set('Cache-Control', 'no-store').json({ ...conProductoRelacionado(post), ...blogRevista.publica(post, { completa: true }) });
+});
+
+// Clic a un punto de venta de la entrada (taller, ebook, membresia).
+router.post('/blog/:slug/clic', (req, res) => {
+  store.contarBlog(String(req.params.slug), String((req.body && req.body.tipo) || ''));
+  res.json({ ok: true });
+});
+
+// Revista gratis: registro desde una entrada del blog.
+router.post('/blog/revista', (req, res) => {
+  const b = req.body || {};
+  const nombre = String(b.nombre || '').trim();
+  const whatsapp = String(b.whatsapp || '').trim();
+  const correo = String(b.correo || '').trim();
+  if (!nombre) return res.status(400).json({ error: 'Escribe tu nombre.' });
+  if (String(whatsapp).replace(/\D/g, '').length < 10) return res.status(400).json({ error: 'Escribe tu WhatsApp a 10 dígitos.' });
+  if (!EMAIL_RE.test(correo)) return res.status(400).json({ error: 'Escribe un correo válido.' });
+  const r = store.registrarRevistaBlog({ nombre, whatsapp, correo, entrada: b.entrada, origen: b.origen });
+  if (r.error) return res.status(400).json({ error: r.error });
+  res.json({ ok: true, revista: `/encuesta/revista/${r.revistaToken}` });
 });
 
 router.get('/products', (req, res) => {

@@ -106,6 +106,7 @@ app.use('/api/checkout/preference', checkoutLimiter);
 app.use('/api/checkout/buen-fin', checkoutLimiter);
 app.use('/api/checkout/elige-ebooks', checkoutLimiter);
 // Contador del embudo de /elige-tus-ebooks: pocos eventos por visita.
+app.use(['/api/blog/revista', '/api/blog/:slug/clic'], rateLimit({ windowMs: 10 * 60 * 1000, max: 30, standardHeaders: true, legacyHeaders: false }));
 app.use('/api/encuesta', rateLimit({ windowMs: 10 * 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false }));
 app.use('/api/elige-ebooks/evento', rateLimit({ windowMs: 10 * 60 * 1000, max: 40, standardHeaders: true, legacyHeaders: false }));
 // Tambien pide la contraseña de la cuenta: mismo limite que el login.
@@ -202,7 +203,7 @@ app.use('/api/levent-sync', leventSyncLimiter, leventSyncRoutes);
 // Secciones retiradas (Manuel, 16 nov 2026: Blog, Galeria y Comunidad
 // llevaban semanas sin uso). Los links viejos regresan al inicio. Sus datos
 // siguen guardados en la base por si algun dia se quieren recuperar.
-app.get(/^\/(blog|galeria|comunidad)(\.html|\/.*)?$/, (req, res) => res.redirect(301, '/'));
+app.get(/^\/(galeria|comunidad)(\.html|\/.*)?$/, (req, res) => res.redirect(301, '/'));
 // Miniaturas (22 nov 2026): /uploads/foto.jpg?w=480 sirve una copia chica
 // (se genera una vez y se guarda en uploads/_mini). Las portadas de eBooks
 // pesaban ~3 MB y la sala en vivo bajaba casi 40 MB en el celular.
@@ -304,7 +305,7 @@ app.get('/recetarios/:slug', servirPaginaProducto('recetarios'));
 // servirPaginaProducto, pero para public/blog-post.html.
 app.get('/blog/:slug', (req, res) => {
   const post = store.getBlogPostBySlug(req.params.slug);
-  if (!post || !post.publicado) {
+  if (!require('./src/blogRevista').visible(post)) {
     return res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
   }
   let html;
@@ -319,6 +320,7 @@ app.get('/blog/:slug', (req, res) => {
     ? (post.imagen.startsWith('http') ? post.imagen : `${SITE_URL}${post.imagen}`)
     : `${SITE_URL}/og-image.png`;
   const url = `${SITE_URL}/blog/${post.slug}`;
+  store.contarBlog(post.slug, 'vista');
   html = html
     .replace(/__TITULO__/g, escaparHtml(titulo))
     .replace(/__DESCRIPCION__/g, escaparHtml(descripcion))
@@ -683,6 +685,7 @@ const PORT = process.env.PORT || 3000;
 let servidor;
 store.init()
   .then(() => {
+    try { require('./src/blogRevista').sembrar(); } catch (e) { console.error('[blog] no se pudieron sembrar las entradas:', e.message); }
     servidor = app.listen(PORT, () => {
       console.log(`Endulcora escuchando en el puerto ${PORT}`);
     });
