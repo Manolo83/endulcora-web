@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Encuesta · un eBook de regalo · Endulcora</title>
+<meta name="description" content="Contesta 2 minutos y llévate un eBook de Endulcora gratis.">
+<link rel="icon" href="/favicon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:#F7F1FB;color:#2c2c2a}
+.w{max-width:600px;margin:auto;padding:20px 16px 60px}.logo{display:block;margin:6px auto 10px;height:56px}
+h1{color:#4A1650;font-size:26px;line-height:1.2;margin:8px 0}p{line-height:1.55}
+.r{background:#FFD84D;border-radius:14px;padding:12px 14px;font-weight:700;color:#4A1650}
+.q{background:#fff;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 8px rgba(74,22,80,.08)}
+.q>b{display:block;margin-bottom:10px;color:#4A1650}.q small{color:#7a6a70;font-weight:400}
+.opc{display:flex;flex-wrap:wrap;gap:8px}.opc label{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(74,22,80,.2);border-radius:999px;padding:8px 12px;cursor:pointer;background:#fff;font-size:15px}
+.opc input{accent-color:#7A2E7E}
+input[type=text],input[type=email],input[type=tel],select{width:100%;padding:11px 12px;border:1px solid rgba(74,22,80,.25);border-radius:12px;font-size:16px;margin-top:8px;background:#fff}
+.fila{display:flex;gap:8px}.fila>*{flex:1}
+.ebooks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-height:460px;overflow:auto;padding:2px}
+.eb{border:2px solid transparent;border-radius:12px;background:#faf6fc;cursor:pointer;padding:6px;text-align:center;font-size:13px}
+.eb img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:#eee}.eb.sel{border-color:#7A2E7E;background:#efe2f5}
+button{background:#E8541E;color:#fff;border:0;border-radius:999px;padding:16px;width:100%;font-weight:800;font-size:16px;letter-spacing:.5px;cursor:pointer;margin-top:8px}
+button:disabled{opacity:.6}.err{color:#b3261e;font-weight:600;min-height:1.2em}
+.ok{display:none;text-align:center}.ok a{display:inline-block;margin-top:12px;background:#7A2E7E;color:#fff;padding:14px 22px;border-radius:999px;font-weight:800;text-decoration:none}
+</style></head><body><div class="w">
+<img class="logo" src="/logo-endulcora.png" alt="Endulcora">
+<div id="form">
+<h1>Ayúdanos a crear lo que necesitas 🍰</h1>
+<p>Son 2 minutos. Estamos creando una herramienta que <b>calcula sola el costo y el precio de tus recetas</b>, y queremos saber qué talleres quieres tomar.</p>
+<div class="r">🎁 Al terminar eliges un eBook de regalo.</div>
+
+<div class="q"><b>1. ¿Tienes o quieres tener un negocio de comida?</b><div class="opc" data-n="negocio" data-t="radio">
+<label><input type=radio name=negocio value=tengo> Ya lo tengo</label><label><input type=radio name=negocio value=quiero> Quiero empezar</label><label><input type=radio name=negocio value=gusto> Cocino por gusto</label></div>
+<input type=text id=tipoNegocio placeholder="¿De qué tipo? (repostería, comida, bebidas…)"></div>
+
+<div class="q"><b>2. ¿Cómo calculas hoy tus costos y precios?</b><div class="opc">
+<label><input type=radio name=comoCalcula value="a ojo"> A ojo</label><label><input type=radio name=comoCalcula value="excel o cuaderno"> Excel o cuaderno</label><label><input type=radio name=comoCalcula value="app"> Con una app</label><label><input type=radio name=comoCalcula value="no lo calculo"> No lo calculo</label></div></div>
+
+<div class="q"><b>3. ¿Qué se te complica más? <small>(las que quieras)</small></b><div class="opc">
+<label><input type=checkbox name=dificultades value="costear recetas"> Saber cuánto me cuesta cada receta</label><label><input type=checkbox name=dificultades value="poner precio"> Poner el precio de venta</label><label><input type=checkbox name=dificultades value="inventario"> Controlar insumos e inventario</label><label><input type=checkbox name=dificultades value="vender"> Conseguir clientes y vender</label></div></div>
+
+<div class="q"><b>4. ¿Cuánto pagarías al mes por una herramienta que lo haga por ti?</b><div class="opc">
+<label><input type=radio name=pagaria value="gratis"> Solo gratis</label><label><input type=radio name=pagaria value="hasta 100"> Hasta $100</label><label><input type=radio name=pagaria value="100-200"> $100 a $200</label><label><input type=radio name=pagaria value="200-400"> $200 a $400</label><label><input type=radio name=pagaria value="mas de 400"> Más de $400</label></div></div>
+
+<div class="q"><b>5. ¿Qué talleres te gustaría tomar? <small>(los que quieras)</small></b><div class="opc">
+<label><input type=checkbox name=talleres value="pan"> Pan y panadería</label><label><input type=checkbox name=talleres value="pasteles"> Pasteles y decoración</label><label><input type=checkbox name=talleres value="galletas"> Galletas</label><label><input type=checkbox name=talleres value="chocolateria"> Chocolatería y bombones</label><label><input type=checkbox name=talleres value="saludables"> Postres saludables / para diabéticos</label><label><input type=checkbox name=talleres value="salado"> Cocina salada</label><label><input type=checkbox name=talleres value="bebidas"> Bebidas y coctelería</label><label><input type=checkbox name=talleres value="negocio"> Negocio: costos, precios y ventas</label></div>
+<input type=text id=tallerOtro placeholder="Otro que te encantaría…"></div>
+
+<div class="q"><b>6. ¿Qué horario y sede te acomodan? <small>(los que quieras)</small></b><div class="opc">
+<label><input type=checkbox name=horarios value="semana manana"> Entre semana mañana</label><label><input type=checkbox name=horarios value="semana tarde"> Entre semana tarde</label><label><input type=checkbox name=horarios value="fin de semana"> Fin de semana</label><label><input type=checkbox name=horarios value="Nativitas"> Nativitas</label><label><input type=checkbox name=horarios value="Division"> División del Norte</label><label><input type=checkbox name=horarios value="en linea"> En línea</label></div></div>
+
+<div class="q"><b>7. Cuéntanos de ti</b>
+<input type=text id=nombre placeholder="Nombre" autocomplete="name">
+<div class="fila"><input type=tel id=whatsapp placeholder="WhatsApp (10 dígitos)" autocomplete="tel"><input type=email id=correo placeholder="Correo *" autocomplete="email"></div>
+<input type=text id=alcaldia list=alc placeholder="Alcaldía o municipio"><datalist id=alc></datalist>
+<div class="fila"><select id=cumpleDia><option value="">Cumple: día</option></select><select id=cumpleMes><option value="">Mes</option></select></div>
+<p style="margin:12px 0 6px;font-weight:600;color:#4A1650">Edad</p><div class="opc">
+<label><input type=radio name=edad value="18-29"> 18–29</label><label><input type=radio name=edad value="30-44"> 30–44</label><label><input type=radio name=edad value="45-59"> 45–59</label><label><input type=radio name=edad value="60+"> 60+</label></div>
+<p style="margin:12px 0 6px;font-weight:600;color:#4A1650">¿Cómo nos conociste?</p><div class="opc">
+<label><input type=radio name=comoNosConocio value="facebook/instagram"> Facebook / Instagram</label><label><input type=radio name=comoNosConocio value="tiktok"> TikTok</label><label><input type=radio name=comoNosConocio value="recomendacion"> Recomendación</label><label><input type=radio name=comoNosConocio value="ya tome taller"> Ya tomé un taller</label><label><input type=radio name=comoNosConocio value="otro"> Otro</label></div>
+<label style="display:flex;gap:8px;margin-top:14px;align-items:flex-start"><input type=checkbox id=promos checked> Quiero recibir promociones y novedades de Endulcora</label></div>
+
+<div class="q"><b>8. Elige tu eBook de regalo 🎁</b><div class="ebooks" id="ebooks">Cargando…</div></div>
+<p class="err" id="err"></p>
+<button id="enviar">ENVIAR Y RECIBIR MI EBOOK →</button>
+</div>
+<div class="ok" id="ok"><h1>¡Gracias! 💜</h1><p id="okTxt">Tus respuestas nos ayudan muchísimo.</p><a id="okLink" href="#">DESCARGAR MI EBOOK →</a><p style="margin-top:22px"><a href="/talleres" style="background:#E8541E">VER TALLERES →</a></p></div>
+</div>
+<script src="/perfil-cliente.js" defer></script>
+<script>
+(function(){
+  var ALC=['Álvaro Obregón','Azcapotzalco','Benito Juárez','Coyoacán','Cuajimalpa','Cuauhtémoc','Gustavo A. Madero','Iztacalco','Iztapalapa','Magdalena Contreras','Miguel Hidalgo','Milpa Alta','Tláhuac','Tlalpan','Venustiano Carranza','Xochimilco','Estado de México','Otro estado'];
+  var MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var $=function(i){return document.getElementById(i)};
+  ALC.forEach(function(a){var o=document.createElement('option');o.value=a;$('alc').appendChild(o)});
+  for(var d=1;d<=31;d++)$('cumpleDia').insertAdjacentHTML('beforeend','<option>'+d+'</option>');
+  MES.forEach(function(m,i){$('cumpleMes').insertAdjacentHTML('beforeend','<option value="'+(i+1)+'">'+m+'</option>')});
+  var qs=new URLSearchParams(location.search); if(qs.get('e'))$('correo').value=qs.get('e');
+  var elegido=null;
+  fetch('/api/encuesta').then(function(r){return r.json()}).then(function(d){
+    var c=$('ebooks');c.innerHTML='';
+    (d.ebooks||[]).forEach(function(e){var x=document.createElement('div');x.className='eb';
+      x.innerHTML=(e.imagen?'<img loading="lazy" alt="">':'')+'<div></div>';
+      if(e.imagen)x.querySelector('img').src=e.imagen; x.querySelector('div').textContent=e.titulo;
+      x.onclick=function(){[].forEach.call(c.children,function(k){k.classList.remove('sel')});x.classList.add('sel');elegido=e.id};c.appendChild(x)});
+  }).catch(function(){$('ebooks').textContent='No se pudieron cargar los eBooks. Recarga la página.'});
+  function uno(n){var x=document.querySelector('input[name="'+n+'"]:checked');return x?x.value:''}
+  function varios(n){return [].map.call(document.querySelectorAll('input[name="'+n+'"]:checked'),function(x){return x.value})}
+  $('enviar').onclick=function(){
+    var correo=$('correo').value.trim();$('err').textContent='';
+    if(!/^\S+@\S+\.\S+$/.test(correo)){$('err').textContent='Escribe tu correo: ahí te mandamos tu eBook.';$('correo').focus();return}
+    if(!elegido){$('err').textContent='Elige tu eBook de regalo.';return}
+    var origen=null;try{origen=JSON.parse(localStorage.getItem('endulcora_origen')||'null')}catch(e){}
+    var body={correo:correo,nombre:$('nombre').value,whatsapp:$('whatsapp').value,aceptaPromociones:$('promos').checked,ebookId:elegido,origen:origen,
+      perfil:{alcaldia:$('alcaldia').value,cumpleDia:$('cumpleDia').value,cumpleMes:$('cumpleMes').value},
+      encuesta:{negocio:uno('negocio'),tipoNegocio:$('tipoNegocio').value,comoCalcula:uno('comoCalcula'),dificultades:varios('dificultades'),pagaria:uno('pagaria'),talleres:varios('talleres'),tallerOtro:$('tallerOtro').value,horarios:varios('horarios'),edad:uno('edad'),comoNosConocio:uno('comoNosConocio')}};
+    var b=$('enviar');b.disabled=true;b.textContent='Enviando…';
+    fetch('/api/encuesta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
+      if(!x.ok)throw new Error(x.j.error||'No se pudo enviar.');
+      $('form').style.display='none';$('ok').style.display='block';window.scrollTo(0,0);
+      if(x.j.link){$('okLink').href=x.j.link;$('okTxt').textContent='Aquí está tu eBook'+(x.j.titulo?' «'+x.j.titulo+'»':'')+'.'}else{$('okLink').style.display='none'}
+    }).catch(function(e){$('err').textContent=e.message;b.disabled=false;b.textContent='ENVIAR Y RECIBIR MI EBOOK →'});
+  };
+})();
+</script></body></html>

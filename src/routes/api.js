@@ -1115,4 +1115,20 @@ router.post('/perfil-cliente', (req, res) => {
   res.json({ ok: true });
 });
 
+// ---- Encuesta del emprendedor (/encuesta) ----
+router.get('/encuesta', (req, res) => {
+  const eligeEbooks = require('../eligeEbooks');
+  res.set('Cache-Control', 'no-store').json({
+    ebooks: eligeEbooks.ebooks().map((p) => ({ id: p.id, titulo: p.titulo, imagen: eligeEbooks.FOTOS[p.slug] || p.imagen || '' })),
+  });
+});
+router.post('/encuesta', (req, res) => {
+  const b = req.body || {};
+  const eligeEbooks = require('../eligeEbooks');
+  if (b.ebookId && !eligeEbooks.ebooks().some((p) => p.id === Number(b.ebookId))) return res.status(400).json({ error: 'Ese eBook ya no está disponible. Elige otro.' });
+  const r = store.guardarEncuestaEmprendedor(b);
+  if (r.error) return res.status(400).json({ error: r.error });
+  res.json({ ok: true, link: r.regalo ? `/api/pedidos/${r.regalo.id}/ebooks?token=${r.regalo.token}` : null, titulo: r.regalo ? r.regalo.titulo : null });
+});
+
 module.exports = router;
