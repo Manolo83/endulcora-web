@@ -97,7 +97,7 @@ async function mandarBienvenidas() {
   const subs = (await q('SELECT id, endpoint, p256dh, auth FROM push_subs WHERE activo AND NOT regalo_revista')).rows;
   for (const s of subs) {
     await q('UPDATE push_subs SET regalo_revista = true, bienvenida = true WHERE id = $1', [s.id]);
-    await mandarA([s], { clave: 'regalo-revista', titulo: '🎁 ¡Aquí está tu revista de regalo!', cuerpo: 'Gracias por bajar la app de Endulcora. Toca para descargar la Revista de Diciembre: recetas, costeo e ideas para vender esta Navidad.', url: `${SITE}/app/revista/${s.id}/${firmaRevista(s.id)}` });
+    await mandarA([s], { clave: 'regalo-revista', titulo: '🎁 ¡Aquí está tu revista de regalo!', cuerpo: 'Gracias por bajar la app de Endulcora. Toca, regístrate y descarga la Revista de Diciembre: recetas, costeo e ideas para vender esta Navidad.', url: `${SITE}/revista?modo=app&utm_source=app&utm_medium=push&utm_campaign=regalo-revista` });
   }
   return subs.length;
 }

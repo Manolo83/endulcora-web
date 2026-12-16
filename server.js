@@ -396,9 +396,8 @@ app.get('/encuesta/revista/:token', (req, res) => {
 
 // Revista de regalo a quien activa los avisos de la app (link personal de la notificacion).
 app.get('/app/revista/:id/:firma', (req, res) => {
-  if (!require('./src/push').revistaValida(req.params.id, req.params.firma)) return res.status(404).send('Enlace no válido.');
-  require('./src/push').contarDescarga('app').catch(() => {});
-  res.download(path.join(__dirname, 'seed-archivos', 'revista-mensual', 'Endulcora_Revista_N02_Diciembre2026.pdf'), 'Endulcora_Revista_Diciembre_2026.pdf');
+  // Ya no se entrega directo (16 dic 2026): primero registro en /revista.
+  res.redirect(302, '/revista?modo=app');
 });
 
 // Elige tus eBooks: 1 por $150 o 5 por $500 (ver src/eligeEbooks.js).
