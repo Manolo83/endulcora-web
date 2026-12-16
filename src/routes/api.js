@@ -1148,7 +1148,8 @@ router.post('/encuesta', async (req, res) => {
   const b = req.body || {};
   const eligeEbooks = require('../eligeEbooks');
   if (b.ebookId && !eligeEbooks.ebooks().some((p) => p.id === Number(b.ebookId))) return res.status(400).json({ error: 'Ese eBook ya no está disponible. Elige otro.' });
-  const r = store.guardarEncuestaEmprendedor(b);
+  // Desde el 16 dic solo se regala la revista (decisión del dueño); ya no se crea pedido de eBook.
+  const r = store.guardarEncuestaEmprendedor({ ...b, ebookId: null });
   if (r.error) return res.status(400).json({ error: r.error });
   // Confirmacion por correo con los dos regalos (una sola vez por correo).
   try {
@@ -1156,24 +1157,24 @@ router.post('/encuesta', async (req, res) => {
     const perfil = store.getFichaCliente(correo)?.perfil || {};
     if (!perfil.encuestaCorreoEnviado) {
       const { enviarCorreoHtml } = require('../email');
-      const linkEbook = r.regalo ? `${SITE_URL}/api/pedidos/${r.regalo.id}/ebooks?token=${r.regalo.token}` : '';
+      const linkEbook = false && r.regalo ? `${SITE_URL}/api/pedidos/${r.regalo.id}/ebooks?token=${r.regalo.token}` : '';
       const linkRevista = `${SITE_URL}/encuesta/revista/${r.revistaToken}`;
       const btn = (u, t, c) => `<p style="margin:18px 0;text-align:center"><a href="${u}" style="background:${c};color:#fff;padding:14px 24px;border-radius:30px;text-decoration:none;font-weight:bold;display:inline-block">${t}</a></p>`;
       const nombre = String(b.nombre || '').trim().split(' ')[0].replace(/[<>&"]/g, '');
       const html = `<!doctype html><html><body style="margin:0;background:#F7F1FB;font-family:Arial,sans-serif"><div style="max-width:560px;margin:auto;background:#fff;padding:26px 24px;color:#2c2c2a">
 <div style="text-align:center"><img src="${SITE_URL}/logo-endulcora.png" alt="Endulcora" style="height:52px"></div>
 <p>Hola${nombre ? ` ${nombre}` : ''}:</p><h1 style="color:#4A1650;font-size:24px">¡Gracias por contestar la encuesta! 💜</h1>
-<p style="line-height:1.6">Tus respuestas nos ayudan a crear los talleres y las herramientas que de verdad necesitas. Aquí están tus regalos, para que los descargues cuando quieras:</p>
+<p style="line-height:1.6">Tus respuestas nos ayudan a crear los talleres y las herramientas que de verdad necesitas. Aquí está tu regalo, la Revista Endulcora de diciembre:</p>
 ${linkEbook ? btn(linkEbook, `DESCARGAR MI EBOOK${r.regalo.titulo ? ` · ${String(r.regalo.titulo).replace(/[<>&"]/g, '')}` : ''} →`, '#7A2E7E') : ''}
 ${btn(linkRevista, 'DESCARGAR LA REVISTA DE DICIEMBRE →', '#E8541E')}
 <p style="line-height:1.6">¿Quieres aprender en persona? Escríbenos y te pasamos las fechas de los talleres:</p>
 ${btn('https://wa.me/5215575933916?text=Hola%2C%20contest%C3%A9%20la%20encuesta%20y%20quiero%20info%20de%20talleres', 'QUIERO INFO DE TALLERES POR WHATSAPP', '#25D366')}
 </div></body></html>`;
-      await enviarCorreoHtml({ to: correo, asunto: 'Tus regalos de Endulcora: eBook + Revista de diciembre 🎁', html });
+      await enviarCorreoHtml({ to: correo, asunto: 'Tu regalo de Endulcora: la Revista de diciembre 🎁', html });
       store.marcarEncuestaCorreo(correo);
     }
   } catch (e) { console.error('[encuesta] correo de confirmacion:', e.message); }
-  res.json({ ok: true, link: r.regalo ? `/api/pedidos/${r.regalo.id}/ebooks?token=${r.regalo.token}` : null, titulo: r.regalo ? r.regalo.titulo : null, revista: `/encuesta/revista/${r.revistaToken}` });
+  res.json({ ok: true, link: null && r.regalo ? `/api/pedidos/${r.regalo.id}/ebooks?token=${r.regalo.token}` : null, titulo: r.regalo ? r.regalo.titulo : null, revista: `/encuesta/revista/${r.revistaToken}` });
 });
 
 module.exports = router;
