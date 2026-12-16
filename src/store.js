@@ -4594,6 +4594,11 @@ module.exports = {
     post.stats[k] = (post.stats[k] || 0) + 1;
     save(data);
   },
+  marcarEncuestaCorreo(correo) {
+    const data = load();
+    const p = (data.perfilesClientes || {})[String(correo || '').trim().toLowerCase()];
+    if (p) { p.encuestaCorreoEnviado = new Date().toISOString(); save(data); }
+  },
   tokenRevistaValido(token) {
     const t = String(token || '');
     return t.length >= 20 && Object.values(load().perfilesClientes || {}).some((p) => p.revistaToken === t);
