@@ -384,12 +384,14 @@ app.get(['/encuesta', '/encuesta-emprendedor'], (req, res) => {
 // Revista de diciembre de regalo por contestar la encuesta.
 app.get('/encuesta/revista/:token', (req, res) => {
   if (!store.tokenRevistaValido(req.params.token)) return res.status(404).send('Enlace no válido.');
+  require('./src/push').contarDescarga('encuesta').catch(() => {});
   res.download(path.join(__dirname, 'seed-archivos', 'revista-mensual', 'Endulcora_Revista_N02_Diciembre2026.pdf'), 'Endulcora_Revista_Diciembre_2026.pdf');
 });
 
 // Revista de regalo a quien activa los avisos de la app (link personal de la notificacion).
 app.get('/app/revista/:id/:firma', (req, res) => {
   if (!require('./src/push').revistaValida(req.params.id, req.params.firma)) return res.status(404).send('Enlace no válido.');
+  require('./src/push').contarDescarga('app').catch(() => {});
   res.download(path.join(__dirname, 'seed-archivos', 'revista-mensual', 'Endulcora_Revista_N02_Diciembre2026.pdf'), 'Endulcora_Revista_Diciembre_2026.pdf');
 });
 

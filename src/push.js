@@ -81,6 +81,18 @@ async function suscribir(sub, { userId, plataforma } = {}) {
 const crypto = require('crypto');
 function firmaRevista(id) { return crypto.createHmac('sha256', String(llaves && llaves.priv)).update('revista:' + id).digest('hex').slice(0, 24); }
 function revistaValida(id, firma) { return !!llaves && /^\d+$/.test(String(id)) && firma === firmaRevista(id); }
+// Cuenta de descargas de la revista por origen (app, encuesta), por dia.
+async function contarDescarga(origen) {
+  if (!pool) return;
+  await q(`CREATE TABLE IF NOT EXISTS revista_descargas (dia DATE, origen TEXT, n INTEGER DEFAULT 0, PRIMARY KEY (dia, origen))`);
+  await q(`INSERT INTO revista_descargas (dia, origen, n) VALUES ((now() - interval '6 hours')::date, $1, 1)
+    ON CONFLICT (dia, origen) DO UPDATE SET n = revista_descargas.n + 1`, [String(origen).slice(0, 20)]);
+}
+async function descargasRevista() {
+  if (!pool) return [];
+  await q(`CREATE TABLE IF NOT EXISTS revista_descargas (dia DATE, origen TEXT, n INTEGER DEFAULT 0, PRIMARY KEY (dia, origen))`);
+  return (await q('SELECT origen, sum(n)::int AS total, sum(n) FILTER (WHERE dia = (now() - interval \'6 hours\')::date)::int AS hoy FROM revista_descargas GROUP BY origen')).rows;
+}
 async function mandarBienvenidas() {
   const subs = (await q('SELECT id, endpoint, p256dh, auth FROM push_subs WHERE activo AND NOT regalo_revista')).rows;
   for (const s of subs) {
@@ -146,7 +158,7 @@ async function resumen() {
     count(*) FILTER (WHERE activo AND creado_en > now() - interval '7 days') AS nuevos7 FROM push_subs`)).rows[0];
   const envios = (await q('SELECT id, tipo, titulo, cuerpo, url, enviado_en, total, ok, fallidos, abiertas FROM push_envios ORDER BY enviado_en DESC LIMIT 50')).rows;
   const dispositivos = (await q(`SELECT id, plataforma, activo, creado_en, ultimo_error, split_part(endpoint, '/', 3) AS servicio FROM push_subs ORDER BY id DESC LIMIT 30`)).rows;
-  return { dispositivos, activos: Number(subs.activos), total: Number(subs.total), nuevos7: Number(subs.nuevos7), pausa: await enPausa(), envios, proximos: await proximos() };
+  return { dispositivos, activos: Number(subs.activos), total: Number(subs.total), nuevos7: Number(subs.nuevos7), pausa: await enPausa(), envios, proximos: await proximos(), revistaDescargas: await descargasRevista() };
 }
 
 // ---------- Avisos automaticos ----------
@@ -389,4 +401,4 @@ async function nurturingPrueba() {
   return { total: subs.length, ...r, aviso: o };
 }
 
-module.exports = { revistaValida, nurturingPrueba, iniciar, clavePublica, suscribir, baja, marcarAbierta, enviar, probar, resumen, setPausa, opcionesNurturing, ahoraCdmx };
+module.exports = { revistaValida, contarDescarga, descargasRevista, nurturingPrueba, iniciar, clavePublica, suscribir, baja, marcarAbierta, enviar, probar, resumen, setPausa, opcionesNurturing, ahoraCdmx };
