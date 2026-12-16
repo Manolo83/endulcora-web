@@ -152,7 +152,7 @@ function bloqueMembresiaTaller() {
     <div style="margin:22px 0 4px;border:2px solid #E8B04A;border-radius:16px;padding:18px 20px;background:#FFFBF2;">
       <p style="margin:0;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#E8541E;font-weight:700;">Club Endulcora · $100 al mes</p>
       <p style="margin:6px 0 0;font-size:19px;font-weight:700;color:#4A1650;">Tu siguiente taller puede costarte $600</p>
-      <p style="margin:8px 0 0;font-size:14px;line-height:1.6;">Con la membresía tienes <strong>2 talleres presenciales al mes a $600</strong> cada uno, en Nativitas o en División (sujeto a disponibilidad), y entras al portal: recetario del mes, revista, taller online mensual, grabaciones y todos los ebooks para leer.</p>
+      <p style="margin:8px 0 0;font-size:14px;line-height:1.6;">Con la membresía tienes <strong>2 talleres presenciales al mes a $600</strong> cada uno, en Nativitas o en División (sujeto a disponibilidad), y entras al portal: recetario del mes, revista, taller online mensual, grabaciones y un ebook nuevo para leer cada mes.</p>
       <p style="margin:16px 0 0;"><a href="https://www.endulcora.com/membresia?utm_source=correo&utm_medium=email&utm_campaign=confirmacion_taller" style="display:inline-block;background:#E8541E;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px;font-size:14px;">QUIERO MI MEMBRESÍA →</a></p>
     </div>`;
 }
@@ -866,7 +866,7 @@ async function enviarCorreoLeadMagnetPaso1({ to, siteUrl, unsubscribeUrl }) {
           <li>Revista mensual, para leer en línea</li>
           <li>Taller online mensual (video privado)</li>
           <li>Biblioteca completa de talleres grabados</li>
-          <li>Lectura ilimitada de todos los eBooks</li>
+          <li>Un eBook nuevo para leer cada mes</li>
         </ul>
         <p style="font-size:14px;line-height:1.6;">Por $100 MXN al mes. Cancela cuando quieras.</p>
         <p style="margin-top:16px;"><a href="${siteUrl}/membresia" style="background:#F5A623;color:#1B0720;padding:10px 22px;border-radius:999px;text-decoration:none;font-weight:700;font-size:13px;">Conocer la membresía</a></p>
@@ -935,7 +935,7 @@ async function enviarCorreoRecordatorioMembresia({ to, nombre, siteUrl }) {
       <div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1B0720;">
         <p style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7A2E7E;">Endulcora</p>
         <h1 style="font-size:20px;color:#4E1454;">¡Hola${nombre ? ` ${escapeHtml(nombre)}` : ''}!</h1>
-        <p style="font-size:14px;line-height:1.6;">Creaste tu cuenta en Endulcora, pero todavía no te has hecho miembro. Con la membresía tienes, cada mes, <strong>2 talleres presenciales al mes a $600 en Nativitas o División (sujeto a disponibilidad)</strong>, recetario, revista, taller online, acceso a toda la biblioteca de talleres grabados y lectura ilimitada de eBooks — por $100 MXN al mes, cancela cuando quieras.</p>
+        <p style="font-size:14px;line-height:1.6;">Creaste tu cuenta en Endulcora, pero todavía no te has hecho miembro. Con la membresía tienes, cada mes, <strong>2 talleres presenciales al mes a $600 en Nativitas o División (sujeto a disponibilidad)</strong>, recetario, revista, taller online, acceso a toda la biblioteca de talleres grabados y un eBook nuevo cada mes — por $100 MXN al mes, cancela cuando quieras.</p>
         <p style="margin-top:16px;"><a href="${siteUrl}/membresia" style="background:#F5A623;color:#1B0720;padding:10px 22px;border-radius:999px;text-decoration:none;font-weight:700;font-size:13px;">Hacerme miembro</a></p>
         <p style="margin-top:24px;font-size:12px;color:#9C9C9C;">Recibiste este correo porque tienes una cuenta en endulcora.com.</p>
       </div>
@@ -1066,7 +1066,7 @@ async function enviarCorreoAccesoConfirmado({ to, nombre, titulo, fecha, horario
             ${presencial ? '<li>Tu lugar con ficha de asistencia y coffee break el día de la clase.</li>' : ''}
             <li>${recetarioUrl ? 'Tu recetario digital: va adjunto en este correo.' : 'Tu recetario digital: te lo mandamos por correo un día antes de la clase.'}</li>
             <li>La grabación, que te llega después de la clase.</li>
-            <li><strong>Un mes gratis de Club Endulcora</strong>: recetario del mes, revista, taller en línea mensual, biblioteca de grabaciones y lectura de todos los ebooks. ${membresiaTexto}</li>
+            <li><strong>Un mes gratis de Club Endulcora</strong>: recetario del mes, revista, taller en línea mensual, biblioteca de grabaciones y un ebook nuevo para leer cada mes. ${membresiaTexto}</li>
             <li>Descuentos exclusivos para asistentes.</li>
           </ul>
         </div>
@@ -1117,7 +1117,7 @@ async function enviarCorreoRegaloActivado({ to, nombre, siteUrl, hasta }) {
       siteUrl,
       titulo: 'Gracias por acompañarnos en el live.',
       parrafos: [
-        'Tu recetario y todo el contenido de la membresía ya están en tu cuenta: recetario y revista del mes, taller online, biblioteca de clases grabadas y lectura ilimitada de eBooks.',
+        'Tu recetario y todo el contenido de la membresía ya están en tu cuenta: recetario y revista del mes, taller online, biblioteca de clases grabadas y un eBook nuevo para leer cada mes.',
       ],
       caja: `<b>Tu mes de regalo termina el ${fechaLegible(hasta)}.</b> Ese día se hará tu primer cargo de $100 MXN con la tarjeta que registraste en Mercado Pago, y tu membresía seguirá activa mes a mes.`,
       botonTexto: 'Ir a mi membresía',
@@ -1146,7 +1146,7 @@ async function enviarCorreoRecordatorioRegalo({ to, nombre, siteUrl, dias, hasta
     // le ofrece domiciliar para no perder el acceso.
     subject = dias === 1 ? 'Tu mes en Club Endulcora termina mañana' : `Tu mes en Club Endulcora termina ${cuando}`;
     parrafos = [
-      `${dias === 1 ? 'Mañana' : `En ${dias} días`} termina tu mes de membresía. Para seguir con tus 2 talleres presenciales al mes a $600, tu recetario del mes, el taller en línea y todos los ebooks, quédate por <b>$100 al mes</b>, con cargo automático. Puedes cancelar cuando quieras.`,
+      `${dias === 1 ? 'Mañana' : `En ${dias} días`} termina tu mes de membresía. Para seguir con tus 2 talleres presenciales al mes a $600, tu recetario del mes, el taller en línea y un ebook nuevo cada mes, quédate por <b>$100 al mes</b>, con cargo automático. Puedes cancelar cuando quieras.`,
     ];
     caja = `Si te quedas, tu primer cargo sería el ${fecha}, cuando termine tu mes. No se te cobra nada antes.`;
     botonTexto = 'Seguir en Club Endulcora';
@@ -1157,7 +1157,7 @@ async function enviarCorreoRecordatorioRegalo({ to, nombre, siteUrl, dias, hasta
     // renueva sola) sin importar que haya empezado como acceso anticipado.
     subject = dias === 1 ? 'Tu mes gratis en Club Endulcora termina mañana' : `Tu mes gratis en Club Endulcora termina ${cuando}`;
     parrafos = [
-      `${dias === 1 ? 'Mañana' : `En ${dias} días`} termina tu mes gratis. Para seguir con tu recetario del mes, el taller en línea y todos los ebooks, quédate por <b>$100 al mes</b>, con cargo automático. Puedes cancelar cuando quieras.`,
+      `${dias === 1 ? 'Mañana' : `En ${dias} días`} termina tu mes gratis. Para seguir con tu recetario del mes, el taller en línea y un ebook nuevo cada mes, quédate por <b>$100 al mes</b>, con cargo automático. Puedes cancelar cuando quieras.`,
     ];
     caja = `Si te quedas, tu primer cargo sería el ${fecha}, cuando termine tu mes gratis. No se te cobra nada antes.`;
     botonTexto = 'Seguir en Club Endulcora';
@@ -1173,7 +1173,7 @@ async function enviarCorreoRecordatorioRegalo({ to, nombre, siteUrl, dias, hasta
     subject = dias === 1 ? 'Mañana se renueva tu membresía Endulcora' : `Tu mes de regalo en Endulcora termina ${cuando}`;
     parrafos = [
       dias >= 15
-        ? 'Ya disfrutaste la mitad de tu mes de regalo. Todavía tienes el recetario del mes, la revista, el taller online y todos los eBooks.'
+        ? 'Ya disfrutaste la mitad de tu mes de regalo. Todavía tienes el recetario del mes, la revista, el taller online y tu eBook del mes.'
         : `Tu mes de regalo termina ${cuando}. Para no perder tu acceso no tienes que hacer nada: tu membresía se renueva sola con tu tarjeta domiciliada.`,
     ];
     caja = `<b>Te ${dias === 1 ? 'queda 1 día' : `quedan ${dias} días`}.</b> Primer cargo: $100 MXN el ${fecha}, con la tarjeta que registraste en Mercado Pago.`;

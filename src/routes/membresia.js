@@ -704,6 +704,17 @@ async function paginasDeProducto(producto) {
   }
 }
 
+// Desde el 1 ene 2027 (decisión del dueño, 15 dic 2026): ya no se lee toda
+// la biblioteca. Cada miembro desbloquea 1 eBook por mes (mes de CDMX) y
+// todos empiezan de cero. Se guarda en usuario.ebooksDesbloqueados [{id, mes}].
+const INICIO_EBOOK_MENSUAL = Date.parse('2027-01-01T06:00:00Z');
+function mesCDMX(t = Date.now()) { return new Date(t - 6 * 3600 * 1000).toISOString().slice(0, 7); }
+function estadoDesbloqueo(usuario, ahora = Date.now()) {
+  if (ahora < INICIO_EBOOK_MENSUAL || !usuario) return { mensual: false, ids: null, puede: false };
+  const lista = Array.isArray(usuario.ebooksDesbloqueados) ? usuario.ebooksDesbloqueados : [];
+  return { mensual: true, ids: new Set(lista.map((x) => Number(x.id))), puede: !lista.some((x) => x.mes === mesCDMX(ahora)) };
+}
+
 router.get('/ebooks', async (req, res) => {
   if (!esAdmin(req)) {
     const usuario = req.session && req.session.userId ? store.getUserById(req.session.userId) : null;
@@ -711,6 +722,8 @@ router.get('/ebooks', async (req, res) => {
       return res.status(403).json({ error: 'Necesitas una membresía activa para ver la biblioteca de eBooks.' });
     }
   }
+  const usuarioE = !esAdmin(req) && req.session && req.session.userId ? store.getUserById(req.session.userId) : null;
+  const est = estadoDesbloqueo(usuarioE);
   const productos = productosLegiblesMembresia().filter((p) => fs.existsSync(rutaArchivoProducto(p)));
   const lista = await Promise.all(
     productos.map(async (p) => ({
@@ -720,9 +733,26 @@ router.get('/ebooks', async (req, res) => {
       imagen: p.imagen || '',
       apartado: p.apartado || '',
       totalPaginas: await paginasDeProducto(p),
+      desbloqueado: !est.mensual || est.ids.has(p.id),
     }))
   );
-  res.json(lista.filter((l) => l.totalPaginas > 0));
+  const visibles = lista.filter((l) => l.totalPaginas > 0);
+  if (req.query.v === '2') return res.json({ mensual: est.mensual, puedeDesbloquear: est.puede, ebooks: visibles });
+  res.json(visibles);
+});
+
+router.post('/ebooks/:id/desbloquear', (req, res) => {
+  const usuario = req.session && req.session.userId ? store.getUserById(req.session.userId) : null;
+  if (!usuario || usuario.membresiaEstado !== 'activa') return res.status(403).json({ error: 'Necesitas una membresía activa.' });
+  const est = estadoDesbloqueo(usuario);
+  if (!est.mensual) return res.json({ ok: true });
+  const id = Number(req.params.id);
+  if (!productosLegiblesMembresia().some((p) => p.id === id)) return res.status(404).json({ error: 'Ese eBook no está disponible.' });
+  if (est.ids.has(id)) return res.json({ ok: true });
+  if (!est.puede) return res.status(409).json({ error: 'Ya desbloqueaste tu eBook de este mes. El próximo mes podrás elegir otro.' });
+  const lista = Array.isArray(usuario.ebooksDesbloqueados) ? usuario.ebooksDesbloqueados : [];
+  store.updateUser(usuario.id, { ebooksDesbloqueados: [...lista, { id, mes: mesCDMX(), fecha: new Date().toISOString() }] });
+  res.json({ ok: true });
 });
 
 // La carpeta de cache vive dentro de UPLOAD_DIR (el Volume de Railway en
@@ -736,6 +766,8 @@ router.get('/ebooks/:id/pagina/:numero', async (req, res) => {
     if (!usuario || usuario.membresiaEstado !== 'activa') {
       return res.status(403).json({ error: 'Necesitas una membresía activa para leer este eBook.' });
     }
+    const est = estadoDesbloqueo(usuario);
+    if (est.mensual && !est.ids.has(Number(req.params.id))) return res.status(403).json({ error: 'Desbloquea este eBook para leerlo.' });
   }
   const producto = productosLegiblesMembresia().find((p) => p.id === Number(req.params.id));
   if (!producto) return res.status(404).json({ error: 'Ese eBook no está disponible para lectura.' });

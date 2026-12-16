@@ -16,7 +16,7 @@
 <meta name="description" content="Membresía Endulcora: recetario del mes y taller online mensual exclusivos para miembros.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Membresía Endulcora · tu primer mes gratis">
-<meta property="og:description" content="Recetario del mes, taller en línea, revista y todos los eBooks. Después 00 al mes, cancelas cuando quieras.">
+<meta property="og:description" content="Recetario del mes, taller en línea, revista y un eBook nuevo cada mes. Después $100 al mes, cancelas cuando quieras.">
 <meta property="og:url" content="https://www.endulcora.com/membresia">
 <meta property="og:image" content="https://www.endulcora.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -140,7 +140,7 @@ body { background: #FBF4E9; }
 <main class="mx-auto max-w-3xl px-5 py-10">
   <p class="font-titulo text-[11px] tracking-[.3em] text-flama">MEMBRESÍA</p>
   <h1 class="mt-2 font-display text-3xl text-vino sm:text-4xl">Membresía Endulcora</h1>
-  <p id="introMembresia" class="mt-3 max-w-xl text-[15px] leading-relaxed text-carbon/70">Recetario del mes, taller online mensual y acceso de lectura a toda la biblioteca de eBooks, exclusivos para miembros, por $100 MXN al mes o $1,000 MXN al año (ahorras $200). Cobro automático — cancela cuando quieras y pierdes el acceso de inmediato.</p>
+  <p id="introMembresia" class="mt-3 max-w-xl text-[15px] leading-relaxed text-carbon/70">Recetario del mes, taller online mensual y un eBook nuevo para leer cada mes, exclusivos para miembros, por $100 MXN al mes o $1,000 MXN al año (ahorras $200). Cobro automático — cancela cuando quieras y pierdes el acceso de inmediato.</p>
 
   <!-- Comparativa: se oculta solo si ya eres miembro activo -->
   <div id="comparativaMembresia" class="mt-10 overflow-hidden rounded-3xl bg-white ring-1 ring-vino/10">
@@ -179,7 +179,7 @@ body { background: #FBF4E9; }
         <p class="text-center text-lg text-flama">✓</p>
       </div>
       <div class="grid grid-cols-[1fr_88px_88px] items-center gap-x-2 px-5 py-3.5 sm:px-6">
-        <p class="text-[13px] text-carbon/75">Lectura ilimitada de todos los eBooks</p>
+        <p class="text-[13px] text-carbon/75">Desbloqueas un eBook nuevo cada mes</p>
         <p class="text-center text-carbon/25">—</p>
         <p class="text-center text-lg text-flama">✓</p>
       </div>
@@ -250,7 +250,7 @@ body { background: #FBF4E9; }
       <li class="flex gap-2"><span class="text-flama">▸</span> Recetario del mes, exclusivo para miembros</li>
       <li class="flex gap-2"><span class="text-flama">▸</span> Revista mensual, para leer en línea</li>
       <li class="flex gap-2"><span class="text-flama">▸</span> Taller online mensual (video privado en nuestro canal de YouTube)</li>
-      <li class="flex gap-2"><span class="text-flama">▸</span> Lectura ilimitada de todos los eBooks, sin costo extra</li>
+      <li class="flex gap-2"><span class="text-flama">▸</span> Desbloqueas un eBook nuevo cada mes para leerlo, sin costo extra</li>
       <li id="ofertaCobroTexto" class="flex gap-2"><span class="text-flama">▸</span> Cobro automático mensual — cancela cuando quieras</li>
     </ul>
     <p id="ofertaError" class="mt-4 hidden rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"></p>
@@ -289,7 +289,7 @@ body { background: #FBF4E9; }
     <div class="rounded-3xl bg-white p-6 ring-1 ring-vino/10">
       <p class="font-ui text-[11px] font-700 uppercase tracking-widest text-morado">Membresía activa</p>
       <h3 id="nombreUsuarioMembresia" class="mt-1 font-display text-2xl text-vino"></h3>
-      <p class="mt-2 text-sm text-carbon/65">Tu membresía incluye el recetario y la revista de cada mes, el taller online mensual, la biblioteca de clases grabadas y la lectura de todos los eBooks.</p>
+      <p class="mt-2 text-sm text-carbon/65">Tu membresía incluye el recetario y la revista de cada mes, el taller online mensual, la biblioteca de clases grabadas y un eBook nuevo para leer cada mes.</p>
       <div class="mt-5 flex flex-wrap gap-2">
         <a href="https://wa.me/525575933916" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-2.5 font-ui text-[12px] font-700 uppercase tracking-wider text-white">Ayuda por WhatsApp</a>
       </div>
@@ -981,9 +981,11 @@ let BIBLIOTECA_EBOOKS = [];
 
 async function cargarBibliotecaEbooks(){
   try{
-    const res = await fetch('/api/membresia/ebooks');
+    const res = await fetch('/api/membresia/ebooks?v=2');
     if(!res.ok) throw new Error();
-    BIBLIOTECA_EBOOKS = await res.json();
+    const d = await res.json();
+    BIBLIOTECA_EBOOKS = d.ebooks || [];
+    EBOOK_MENSUAL = d;
     try{ APARTADOS_PORTAL = await (await fetch('/api/apartados-ebooks')).json(); }catch(e){ APARTADOS_PORTAL = []; }
     pintarBibliotecaEbooks();
   }catch(e){
@@ -992,6 +994,16 @@ async function cargarBibliotecaEbooks(){
 }
 
 let APARTADOS_PORTAL = [];
+let EBOOK_MENSUAL = { mensual:false };
+async function desbloquearEbook(e){
+  if(!EBOOK_MENSUAL.puedeDesbloquear){ alert('Ya desbloqueaste tu eBook de este mes. El próximo mes podrás elegir otro.'); return; }
+  if(!confirm('¿Desbloquear «' + e.titulo + '» como tu eBook de este mes? Solo puedes elegir uno al mes.')) return;
+  const r = await fetch('/api/membresia/ebooks/' + e.id + '/desbloquear', { method:'POST' });
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok){ alert(j.error || 'No se pudo desbloquear.'); return; }
+  await cargarBibliotecaEbooks();
+  abrirLectorEbook(e.id);
+}
 function pintarBibliotecaEbooks(){
   const cont = document.getElementById('gridBibliotecaEbooks');
   document.getElementById('bibliotecaEbooksVacia').classList.toggle('hidden', BIBLIOTECA_EBOOKS.length !== 0);
@@ -1015,8 +1027,8 @@ function pintarBibliotecaEbooks(){
     crearCoverflow(el, g.items, {
       ancho: 150, alto: 300, proporcion: 4/3,
       portada: e => e.imagen ? `<img src="${escapeHtml(e.imagen)}" alt="${escapeHtml(e.titulo || '')}" loading="lazy">` : `<div class="grid h-full place-items-center p-3 text-center font-titulo text-sm text-crema">${escapeHtml(e.titulo)}</div>`,
-      titulo: e => `<p class="font-titulo text-base text-crema">${escapeHtml(e.titulo)}</p><p class="mt-0.5 font-ui text-[10px] uppercase tracking-widest text-crema/50">${e.totalPaginas} páginas · toca para leer</p>`,
-      abrir: e => abrirLectorEbook(e.id),
+      titulo: e => `<p class="font-titulo text-base text-crema">${escapeHtml(e.titulo)}</p><p class="mt-0.5 font-ui text-[10px] uppercase tracking-widest text-crema/50">${e.totalPaginas} páginas · ${e.desbloqueado ? 'toca para leer' : (EBOOK_MENSUAL.puedeDesbloquear ? '🔒 toca para desbloquearlo este mes' : '🔒 se desbloquea con un mes más')}</p>`,
+      abrir: e => e.desbloqueado ? abrirLectorEbook(e.id) : desbloquearEbook(e),
     });
   });
 }
