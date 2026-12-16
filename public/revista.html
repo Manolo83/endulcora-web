@@ -251,6 +251,15 @@ async function registrarRevista(ev){
     const d = await res.json();
     if(!res.ok) throw new Error(d.error || 'No se pudo registrar. Intenta otra vez.');
     if(window.fbq) fbq('track', 'Lead', { content_category: 'revista-blog' });
+    // Candado (16 dic 2026): la revista solo se descarga desde la app instalada.
+    // El registro se guarda siempre; fuera de la app se guarda el link y se pide bajar la app.
+    const enApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || /[?&]modo=app/.test(location.search) || document.documentElement.classList.contains('modo-app');
+    try{ localStorage.setItem('endulcoraRevistaLink', d.revista); }catch(_){}
+    if(!enApp){
+      msg.innerHTML = `¡Ya quedaste registrada! 📲 Para descargar la revista, <b>baja la app de Endulcora</b> y ábrela desde tu celular. <a href="/instalar-app" class="font-700 underline text-flama">Bajar la app</a>`;
+      msg.className = 'text-sm';
+      return;
+    }
     msg.innerHTML = `¡Listo! <a href="${d.revista}" class="font-700 underline text-flama">Descarga tu revista aquí</a>.`;
     msg.className = 'text-sm';
     window.location.href = d.revista;
