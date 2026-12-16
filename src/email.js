@@ -162,9 +162,9 @@ function bloqueEncuestaTaller(correo) {
   const url = `https://www.endulcora.com/encuesta?e=${encodeURIComponent(correo || '')}&utm_source=correo&utm_medium=email&utm_campaign=confirmacion_taller`;
   return `
     <div style="margin:22px 0 4px;border:2px dashed #7A2E7E;border-radius:16px;padding:18px 20px;background:#F7F1FB;">
-      <p style="margin:0;font-size:19px;font-weight:700;color:#4A1650;">🎁 Un eBook de regalo por 2 minutos</p>
-      <p style="margin:8px 0 0;font-size:14px;line-height:1.6;">Cuéntanos qué talleres te gustaría tomar y cómo cocinas o vendes. Al terminar eliges el eBook que quieras, gratis.</p>
-      <p style="margin:16px 0 0;"><a href="${url}" style="display:inline-block;background:#7A2E7E;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px;font-size:14px;">CONTESTAR Y ELEGIR MI EBOOK →</a></p>
+      <p style="margin:0;font-size:19px;font-weight:700;color:#4A1650;">🎁 La revista de diciembre de regalo por 2 minutos</p>
+      <p style="margin:8px 0 0;font-size:14px;line-height:1.6;">Cuéntanos qué talleres te gustaría tomar y cómo cocinas o vendes. Al terminar te llevas gratis la Revista Endulcora de diciembre.</p>
+      <p style="margin:16px 0 0;"><a href="${url}" style="display:inline-block;background:#7A2E7E;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px;font-size:14px;">CONTESTAR Y RECIBIR MI REVISTA →</a></p>
     </div>`;
 }
 
