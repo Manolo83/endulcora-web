@@ -329,6 +329,10 @@ app.get('/blog/:slug', (req, res) => {
   res.send(html);
 });
 
+app.get(['/revista', '/revista-gratis'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'revista.html'));
+});
+
 app.get('/blog', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'blog.html'));
 });
