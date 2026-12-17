@@ -378,7 +378,10 @@ async function cargarSesionesDisponibles(){
       const fechaLegible = new Date(fecha + 'T00:00:00').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
       html += `<optgroup label="${escapeHtml(fechaLegible.charAt(0).toUpperCase() + fechaLegible.slice(1))}">`;
       html += items.map(s => {
-        const partes = [s.titulo];
+        // La fecha va en cada opcion: en iPhone y Android el nombre del dia
+        // (optgroup) casi no se ve y hay varias fechas del mismo taller.
+        const dia = new Date(s.fecha + 'T00:00:00').toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' });
+        const partes = [dia.charAt(0).toUpperCase() + dia.slice(1), s.titulo];
         if (s.horario) partes.push(s.horario);
         if (s.estado === 'casi_lleno') partes.push('casi lleno');
         return `<option value="${s.id}">${escapeHtml(partes.join(' — '))}</option>`;
@@ -429,6 +432,17 @@ document.getElementById('modalPrivacidad').addEventListener('click', (e) => {
 
 // ---- Envío del formulario ----
 const form = document.getElementById('formInscripcion');
+// Si el navegador detiene el envio por un campo vacio, se dice cual (antes
+// solo regresaba al campo sin explicar nada).
+form.addEventListener('invalid', (ev) => {
+  const campo = ev.target;
+  const etiqueta = form.querySelector(`label[for="${campo.id}"]`);
+  const nombre = etiqueta ? etiqueta.textContent.replace('*', '').trim() : 'un campo obligatorio';
+  errorBox.textContent = campo === selectSesion && !campo.value
+    ? 'Elige tu taller en la lista «Taller» (primero la sede, luego la fecha y el horario).'
+    : `Falta llenar: ${nombre}.`;
+  errorBox.classList.remove('hidden');
+}, true);
 const errorBox = document.getElementById('errorInscripcion');
 const btnEnviar = document.getElementById('btnEnviarInscripcion');
 
