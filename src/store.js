@@ -30,7 +30,7 @@ const DEFAULT_CONTENT = {
   hero_stat2_valor: '50',
   hero_stat2_etiqueta: 'Fórmulas costeadas',
   hero_stat3_valor: '2',
-  hero_stat3_etiqueta: 'Anexos en Excel',
+  hero_stat3_etiqueta: 'Modelo de negocio',
   hero_caption: 'se enciende, se derrite, se come',
   hero_caption_sub: 'Receta 01 · Sección gourmet',
   chef_imagen: '',
@@ -208,7 +208,7 @@ const DEFAULT_CONTENT = {
   legal_privacidad:
     'Endulcora · Estudio Gastronómico, con domicilio en Ciudad de México, es responsable del tratamiento de tus datos personales.\n\nQué recabamos. Nombre, correo electrónico y teléfono, y los datos de facturación cuando los solicitas.\n\nPara qué. Entregar tus compras digitales, darte acceso a tus cursos, emitir comprobantes y avisarte de nuevas publicaciones. No vendemos ni compartimos tus datos con terceros ajenos a estos fines.\n\nCon quién los compartimos. Endulcora forma parte del grupo de marcas acompañadas por Levent (junto con Crenef, Instituto Justo, Silman y futuros proyectos del grupo). Tus datos de contacto y de compra pueden compartirse entre estas marcas únicamente para campañas de mercadotecnia, publicidad (como Meta Ads y Google Ads) y análisis interno de mercado — nunca se venden ni se comparten con nadie fuera de este grupo.\n\nTus derechos ARCO. Puedes acceder, rectificar, cancelar u oponerte al uso de tus datos —incluido oponerte específicamente a que se compartan con las demás marcas del grupo— escribiendo a nuestro WhatsApp. Respondemos en un máximo de 20 días hábiles.',
   legal_terminos:
-    'La compra de cualquier producto digital de Endulcora otorga una licencia personal e intransferible de uso.\n\nLos precios están en pesos mexicanos. La entrega de eBooks y anexos es inmediata al confirmarse el pago, mediante enlace de descarga a tu correo.\n\nLas clases en vivo se imparten en la fecha publicada; si no puedes asistir, la grabación queda disponible 30 días.',
+    'La compra de cualquier producto digital de Endulcora otorga una licencia personal e intransferible de uso.\n\nLos precios están en pesos mexicanos. La entrega de eBooks es inmediata al confirmarse el pago, mediante enlace de descarga a tu correo.\n\nLas clases en vivo se imparten en la fecha publicada; si no puedes asistir, la grabación queda disponible 30 días.',
   legal_reembolso:
     'El apartado para reservar tu lugar en un taller presencial NO es reembolsable. Si no puedes asistir, avísanos y lo vemos contigo.\n\nPor tratarse de productos digitales descargables, no hay devoluciones una vez entregado el archivo.\n\nSi el archivo llega dañado, incompleto o no puedes abrirlo, lo reponemos sin costo. Escríbenos dentro de los 7 días siguientes a tu compra.\n\nEn cursos en vivo puedes cambiar tu fecha hasta 48 horas antes de la sesión.',
   legal_licencia:

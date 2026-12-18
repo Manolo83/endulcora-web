@@ -86,7 +86,7 @@ const CATALOGO = [
 
 // Los eBooks reales del catalogo de endulcora.com (no el generico de
 // antes): asi, cuando Lex vende uno en persona, se le manda por correo el
-// mismo archivo (y su anexo/app, si los tiene) que recibiria alguien que
+// mismo archivo que recibiria alguien que
 // compra en linea -- no solo se cobra, tambien se entrega.
 function ebooksDelCatalogo() {
   return store.getProducts()
@@ -105,7 +105,7 @@ function archivosDeProducto(producto) {
   // duplicados dos veces.
   const relacionados = (producto.productosRelacionados || [])
     .map((id) => store.getProduct(id))
-    .filter((p) => p && p.archivo && !p.esPaquete)
+    .filter((p) => p && p.archivo && !p.esPaquete && !require('../entregas').esAnexoOApp(p))
     .map((p) => ({ archivo: p.archivo, archivoNombre: p.archivoNombre || p.titulo }));
   return [...propios, ...relacionados];
 }

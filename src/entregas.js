@@ -26,6 +26,15 @@ function esDigital(producto) {
   return !!producto && (['ebook', 'recetario', 'anexo'].includes(producto.categoria) || producto.esPaquete || !!producto.archivo);
 }
 
+// Desde el 18 dic 2026 los anexos (Excel) y las apps de los eBooks ya no se
+// venden ni se mandan junto con el eBook. Quien ya los compro los sigue
+// pudiendo descargar (la entrega no cambia).
+function esAnexoOApp(p) {
+  if (!p) return false;
+  const arch = String(p.archivo || p.archivoNombre || '').toLowerCase();
+  return p.categoria === 'anexo' || /^app\s*·/i.test(p.titulo || '') || arch.endsWith('.xlsx') || arch.endsWith('.html');
+}
+
 function sePuedeEntregar(producto) {
   return !esDigital(producto) || archivoDeProducto(producto).existe;
 }
@@ -189,6 +198,7 @@ function iniciarEntregasAutomaticas() {
 }
 
 module.exports = {
+  esAnexoOApp,
   esDigital,
   sePuedeEntregar,
   archivoDeProducto,
