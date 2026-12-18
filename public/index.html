@@ -659,112 +659,41 @@ trufada, paso a paso</h2>
 <section id="simulador" class="scroll-mt-24 relative overflow-hidden bg-crema py-20 lg:py-28">
   <div class="textura-puntos pointer-events-none absolute inset-0"></div>
   <div class="relative mx-auto max-w-7xl px-5 lg:px-8">
-
     <div class="reveal mb-12 max-w-2xl">
       <div class="rule-flama mb-5 w-24"></div>
       <h2 class="font-display text-3xl leading-tight text-vino sm:text-4xl">Calculadora demo:<br>¿a cuánto vendes una pieza?</h2>
-      <p class="mt-4 text-[15px] leading-relaxed text-carbon/70">
-        Es una muestra del anexo contable. Mueve los datos de tu producción y el precio se recalcula solo,
-        con las mismas fórmulas del capítulo 10: <span class="font-ui font-600 text-vino">costo total = base ÷ (1 − merma)</span> y
-        <span class="font-ui font-600 text-vino">precio = costo total ÷ (1 − margen)</span>.
-      </p>
+      <p class="mt-4 text-[15px] leading-relaxed text-carbon/70">Pon lo que te cuesta hacer una pieza y el margen que quieres ganar. Te damos un precio de referencia. La calculadora completa es para miembros.</p>
     </div>
-
     <div class="reveal grid gap-8 lg:grid-cols-[1fr_1fr]">
-
-      <!-- Entradas -->
       <div class="rounded-3xl bg-white p-7 ring-1 ring-vino/10 sm:p-9">
-        <h3 class="font-titulo text-2xl tracking-wide text-vino">Costos por pieza</h3>
-        <p class="mt-1 text-sm text-carbon/60">En pesos mexicanos, por unidad producida.</p>
-
-        <div class="mt-7 grid gap-4 sm:grid-cols-2" id="campos">
-          <label class="block">
-            <span class="font-ui text-[11px] font-600 uppercase tracking-widest text-carbon/60">Insumos</span>
-            <input id="insumos" type="number" min="0" step="0.5" value="58"
-              class="num-input mt-1.5 w-full rounded-xl border border-vino/15 bg-crema/60 px-4 py-3 font-ui text-lg text-vino">
-          </label>
-          <label class="block">
-            <span class="font-ui text-[11px] font-600 uppercase tracking-widest text-carbon/60">Empaque</span>
-            <input id="empaque" type="number" min="0" step="0.5" value="12"
-              class="num-input mt-1.5 w-full rounded-xl border border-vino/15 bg-crema/60 px-4 py-3 font-ui text-lg text-vino">
-          </label>
-          <label class="block">
-            <span class="font-ui text-[11px] font-600 uppercase tracking-widest text-carbon/60">Energía</span>
-            <input id="energia" type="number" min="0" step="0.5" value="3"
-              class="num-input mt-1.5 w-full rounded-xl border border-vino/15 bg-crema/60 px-4 py-3 font-ui text-lg text-vino">
-          </label>
-          <label class="block">
-            <span class="font-ui text-[11px] font-600 uppercase tracking-widest text-carbon/60">Mano de obra</span>
-            <input id="mano" type="number" min="0" step="0.5" value="14"
-              class="num-input mt-1.5 w-full rounded-xl border border-vino/15 bg-crema/60 px-4 py-3 font-ui text-lg text-vino">
-          </label>
-          <label class="block sm:col-span-2">
-            <span class="font-ui text-[11px] font-600 uppercase tracking-widest text-carbon/60">Gastos indirectos (renta, luz, apps)</span>
-            <input id="overhead" type="number" min="0" step="0.5" value="7"
-              class="num-input mt-1.5 w-full rounded-xl border border-vino/15 bg-crema/60 px-4 py-3 font-ui text-lg text-vino">
-          </label>
+        <h3 class="font-titulo text-2xl tracking-wide text-vino">Tu producto</h3>
+        <label class="mt-7 block">
+          <span class="font-ui text-[11px] font-600 uppercase tracking-widest text-carbon/60">¿Cuánto te cuesta hacer una pieza? (MXN)</span>
+          <input id="costoPieza" type="number" min="0" step="0.5" value="90" class="num-input mt-1.5 w-full rounded-xl border border-vino/15 bg-crema/60 px-4 py-3 font-ui text-lg text-vino">
+        </label>
+        <div class="mt-8 border-t border-vino/10 pt-7">
+          <div class="flex items-baseline justify-between">
+            <span class="font-ui text-[11px] font-600 uppercase tracking-widest text-carbon/60">Margen que quieres ganar</span>
+            <span id="margenVal" class="font-titulo text-2xl text-vino">60%</span>
+          </div>
+          <input id="margen" type="range" min="20" max="80" step="1" value="60" class="mt-3 w-full">
         </div>
-
-        <div class="mt-8 space-y-7 border-t border-vino/10 pt-7">
-          <div>
-            <div class="flex items-baseline justify-between">
-              <span class="font-ui text-[11px] font-600 uppercase tracking-widest text-carbon/60">Merma de producción</span>
-              <span id="mermaVal" class="font-titulo text-2xl text-vino">8%</span>
-            </div>
-            <input id="merma" type="range" min="0" max="35" step="1" value="8" class="mt-3 w-full">
-            <p class="mt-2 text-xs text-carbon/50">Piezas que se rompen, se derriten o no salen a la venta.</p>
-          </div>
-          <div>
-            <div class="flex items-baseline justify-between">
-              <span class="font-ui text-[11px] font-600 uppercase tracking-widest text-carbon/60">Margen de menudeo</span>
-              <span id="margenVal" class="font-titulo text-2xl text-vino">60%</span>
-            </div>
-            <input id="margen" type="range" min="20" max="80" step="1" value="60" class="mt-3 w-full">
-            <p class="mt-2 text-xs text-carbon/50">Recomendado: 55 %–70 % en regalo gourmet; 35 %–50 % en mayoreo.</p>
-          </div>
-          <div>
-            <div class="flex items-baseline justify-between">
-              <span class="font-ui text-[11px] font-600 uppercase tracking-widest text-carbon/60">Piezas por lote</span>
-              <span id="loteVal" class="font-titulo text-2xl text-vino">40</span>
-            </div>
-            <input id="lote" type="range" min="5" max="200" step="5" value="40" class="mt-3 w-full">
-          </div>
-        </div>
+        <p class="mt-6 rounded-xl bg-crema px-4 py-3 text-xs text-carbon/60">Esta demo no guarda nada y no considera merma, mano de obra real, gastos fijos ni impuestos.</p>
       </div>
-
-      <!-- Resultados -->
-      <div class="flex flex-col gap-6">
-        <div class="rounded-3xl bg-vino p-7 text-crema sm:p-9">
-          <p class="font-ui text-[11px] font-600 uppercase tracking-[.22em] text-flama">Precio sugerido al público</p>
-          <p class="mt-3 font-display text-5xl text-flama sm:text-6xl"><span id="pvp">$0</span></p>
-          <p class="mt-2 text-sm text-crema/60">IVA no incluido. Redondea a un precio comercial cercano.</p>
-
-          <dl class="mt-8 grid grid-cols-2 gap-5 border-t border-white/10 pt-7 text-sm">
-            <div><dt class="text-crema/55">Costo base</dt><dd id="costoBase" class="font-titulo text-2xl text-crema">$0</dd></div>
-            <div><dt class="text-crema/55">Costo real con merma</dt><dd id="costoTotal" class="font-titulo text-2xl text-crema">$0</dd></div>
-            <div><dt class="text-crema/55">Utilidad por pieza</dt><dd id="utilidad" class="font-titulo text-2xl text-flama">$0</dd></div>
-            <div><dt class="text-crema/55">Precio de mayoreo</dt><dd id="mayoreo" class="font-titulo text-2xl text-crema">$0</dd></div>
-          </dl>
-
-          <div class="mt-7 rounded-2xl bg-flama/10 p-5 ring-1 ring-flama/25">
-            <p class="font-ui text-[11px] font-600 uppercase tracking-widest text-flama">Utilidad del lote completo</p>
-            <p class="mt-1 font-display text-3xl text-crema"><span id="utilLote">$0</span></p>
-            <p id="notaLote" class="mt-1 text-xs text-crema/60">40 piezas vendidas a precio de menudeo.</p>
-          </div>
+      <div class="rounded-3xl bg-vino p-7 text-crema sm:p-9">
+        <p class="font-ui text-[11px] font-600 uppercase tracking-[.22em] text-flama">Precio de referencia</p>
+        <p class="mt-3 font-display text-5xl text-flama sm:text-6xl"><span id="pvp">$0</span></p>
+        <p class="mt-6 font-ui text-sm font-600 text-crema">Suscríbete para saber todo esto de tu producto:</p>
+        <div class="mt-4 space-y-2.5 text-sm">
+          <div class="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 ring-1 ring-white/10"><span class="text-crema/70">Tu merma real</span><span class="select-none font-titulo text-xl text-crema/40" style="filter:blur(5px)">$000.00</span><span class="ml-2">🔒</span></div>
+          <div class="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 ring-1 ring-white/10"><span class="text-crema/70">Ganancia por lote</span><span class="select-none font-titulo text-xl text-crema/40" style="filter:blur(5px)">$000.00</span><span class="ml-2">🔒</span></div>
+          <div class="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 ring-1 ring-white/10"><span class="text-crema/70">Precio de mayoreo</span><span class="select-none font-titulo text-xl text-crema/40" style="filter:blur(5px)">$000.00</span><span class="ml-2">🔒</span></div>
+          <div class="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 ring-1 ring-white/10"><span class="text-crema/70">Precio con impuestos y comisiones</span><span class="select-none font-titulo text-xl text-crema/40" style="filter:blur(5px)">$000.00</span><span class="ml-2">🔒</span></div>
+          <div class="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 ring-1 ring-white/10"><span class="text-crema/70">Tu punto de equilibrio</span><span class="select-none font-titulo text-xl text-crema/40" style="filter:blur(5px)">$000.00</span><span class="ml-2">🔒</span></div>
         </div>
-
-        <div class="rounded-3xl bg-white p-7 ring-1 ring-vino/10 sm:p-9">
-          <h3 class="font-titulo text-xl tracking-wide text-vino">De qué está hecho tu costo</h3>
-          <div id="desglose" class="mt-5 space-y-3.5"></div>
-          <p id="alerta" class="mt-6 hidden rounded-xl bg-flama/15 px-4 py-3 text-sm text-vino"></p>
-          <a href="/anexos"
-            class="mt-6 block w-full rounded-full boton-vivo bg-vino py-3.5 text-center font-ui text-[13px] font-700 uppercase tracking-wider text-crema hover:bg-morado transition">
-            Quiero la hoja completa con mis 50 recetas
-          </a>
-        </div>
+        <a href="/membresia" class="mt-7 block w-full rounded-full boton-vivo bg-flama py-3.5 text-center font-ui text-[13px] font-700 uppercase tracking-wider text-vino transition hover:bg-crema">Hazte miembro y desbloquéalo →</a>
       </div>
     </div>
-
   </div>
 </section>
 
@@ -1575,69 +1504,13 @@ function cerrarBurbujaAsistente(){
 /* ---------- Calculadora de costeo ---------- */
 const mxn = new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:2});
 const $ = id => document.getElementById(id);
-const CAMPOS = [
-  {id:'insumos', etiqueta:'Insumos'},
-  {id:'empaque', etiqueta:'Empaque'},
-  {id:'energia', etiqueta:'Energía'},
-  {id:'mano', etiqueta:'Mano de obra'},
-  {id:'overhead', etiqueta:'Gastos indirectos'}
-];
 function calcular(){
-  const valor = id => Math.max(0, parseFloat($(id).value) || 0);
-  const partes = CAMPOS.map(c => ({...c, monto: valor(c.id)}));
-  const base = partes.reduce((a,c)=>a+c.monto, 0);
-  const merma = parseInt($('merma').value, 10) / 100;
+  const costo = Math.max(0, parseFloat($('costoPieza').value) || 0);
   const margen = parseInt($('margen').value, 10) / 100;
-  const lote = parseInt($('lote').value, 10);
-
-  $('mermaVal').textContent = (merma*100) + '%';
   $('margenVal').textContent = (margen*100) + '%';
-  $('loteVal').textContent = lote;
-
-  const costoTotal = base / (1 - merma);
-  const pvp = costoTotal / (1 - margen);
-  const utilidad = pvp - costoTotal;
-  const margenMayoreo= Math.max(0.30, margen - 0.20);
-  const mayoreo = costoTotal / (1 - margenMayoreo);
-
-  $('costoBase').textContent = mxn.format(base);
-  $('costoTotal').textContent = mxn.format(costoTotal);
-  $('pvp').textContent = mxn.format(pvp);
-  $('utilidad').textContent = mxn.format(utilidad);
-  $('mayoreo').textContent = mxn.format(mayoreo);
-  $('utilLote').textContent = mxn.format(utilidad * lote);
-  $('notaLote').textContent = lote + ' piezas vendidas a precio de menudeo (' + (margen*100) + ' % de margen).';
-
-  const colores = ['#7A2E7E','#4E1454','#F5A623','#9C9C9C','#5C2360'];
-  $('desglose').innerHTML = partes.map((p,i)=>{
-    const pct = base ? (p.monto/base*100) : 0;
-    return `<div>
-      <div class="flex justify-between text-xs font-ui uppercase tracking-wider text-carbon/60">
-        <span>${p.etiqueta}</span><span>${mxn.format(p.monto)} · ${pct.toFixed(0)}%</span>
-      </div>
-      <div class="mt-1.5 h-2.5 overflow-hidden rounded-full bg-crema">
-        <div class="barra h-full rounded-full" style="width:${pct}%;background:${colores[i]}"></div>
-      </div>
-    </div>`;
-  }).join('');
-
-  const alerta = $('alerta');
-  if(base === 0){
-    alerta.textContent = 'Captura al menos un costo para calcular tu precio.';
-    alerta.classList.remove('hidden');
-  } else if(merma >= 0.25){
-    alerta.textContent = 'Con ' + (merma*100) + ' % de merma estás regalando una de cada cuatro piezas. Antes de subir el precio, revisa temperatura y desmolde.';
-    alerta.classList.remove('hidden');
-  } else if(margen < 0.35){
-    alerta.textContent = 'Por debajo del 35 % de margen apenas cubres imprevistos. Úsalo solo en pedidos grandes de mayoreo.';
-    alerta.classList.remove('hidden');
-  } else {
-    alerta.classList.add('hidden');
-  }
+  $('pvp').textContent = mxn.format(costo / (1 - margen));
 }
-['insumos','empaque','energia','mano','overhead','merma','margen','lote'].forEach(id=>{
-  $(id).addEventListener('input', calcular);
-});
+['costoPieza','margen'].forEach(id=>$(id).addEventListener('input', calcular));
 calcular();
 
 /* ---------- Revelado al hacer scroll ---------- */
