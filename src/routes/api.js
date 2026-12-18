@@ -401,7 +401,7 @@ router.get('/productos/:slug', (req, res) => {
   // cuyo ZIP todavia no se sube).
   const relacionados = (producto.productosRelacionados || [])
     .map((id) => store.getProduct(id))
-    .filter((x) => x && entregas.sePuedeEntregar(x))
+    .filter((x) => x && !entregas.esAnexoOApp(x) && entregas.sePuedeEntregar(x))
     .map(resumenProducto);
   // Paquetes que incluyen este producto como componente, aunque el paquete
   // no lo tenga ligado desde este lado (se liga una sola vez, del paquete al componente).

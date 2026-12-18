@@ -281,8 +281,7 @@ async function enviarCorreoRecetarioTaller({ to, nombre, taller, siteUrl, archiv
 }
 
 // eBook(s) que Lex vendio en persona (portal de Lex) -- mismos archivos
-// que recibiria alguien que compra en linea (el eBook y, si los tiene
-// cargados, su anexo y su app), adjuntos de una vez en un solo correo.
+// que recibiria alguien que compra en linea (solo el eBook), adjuntos de una vez en un solo correo.
 async function enviarCorreoEbooksTaller({ to, nombre, titulos, siteUrl, archivos }) {
   const client = resendClient();
   if (!client) throw new Error('El envío de correos todavía no está configurado.');

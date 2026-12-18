@@ -419,7 +419,7 @@ section h2.font-display { letter-spacing: -.01em; }
         <div>
           <svg viewBox="0 0 24 24" class="h-6 w-6 text-flama" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3.24L4 3a1 1 0 0 0-1 1l.24 5.59a2 2 0 0 0 .59 1.41l9.58 9.59a2 2 0 0 0 2.83 0l4.35-4.35a2 2 0 0 0 0-2.83Z"/><circle cx="7.5" cy="7.5" r="1"/></svg>
           <dt id="heroStat3Valor" class="mt-1.5 font-titulo text-4xl text-flama">2</dt>
-          <dd id="heroStat3Etiqueta" class="font-ui text-[11px] uppercase tracking-widest text-crema/55">Anexos en Excel</dd>
+          <dd id="heroStat3Etiqueta" class="font-ui text-[11px] uppercase tracking-widest text-crema/55">Modelo de negocio</dd>
         </div>
       </dl>
     </div>
@@ -1585,7 +1585,7 @@ async function cargarContenido(){
   contador('heroStat2Valor', c.hero_stat2_valor);
   texto('heroStat2Etiqueta', c.hero_stat2_etiqueta);
   contador('heroStat3Valor', c.hero_stat3_valor);
-  texto('heroStat3Etiqueta', c.hero_stat3_etiqueta);
+  if (c.hero_stat3_etiqueta !== 'Anexos en Excel') texto('heroStat3Etiqueta', c.hero_stat3_etiqueta);
   texto('heroCaption', c.hero_caption);
   texto('heroCaptionSub', c.hero_caption_sub);
   texto('chefBadge', c.chef_badge);
