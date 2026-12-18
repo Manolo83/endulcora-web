@@ -1221,6 +1221,67 @@ async function init() {
       data._migApartadoCakeRoll = true;
       changed = true;
     }
+    // eBooks nuevos del 18 dic 2026: solo PDF + modelo de negocio (desde
+    // ese dia ya no hay anexo Excel ni app). Cada uno corre una sola vez.
+    const EBOOKS_SOLO_PDF = [
+      {
+        flag: '_migEbookRoscaReyes', titulo: 'Rosca de Reyes', carpetaSeed: 'rosca-de-reyes', apartado: 'panaderia',
+        pdf: 'Rosca_de_Reyes_Endulcora.pdf', portada: 'Portada_Foto.jpg',
+        subtitulo: 'Para venta · 55 fórmulas + modelo de negocio',
+        descripcionCorta: '55 fórmulas de rosca para vender: clásicas, rellenas, de tendencia (como la Dubái), internacionales y saludables, mini roscas y alto nivel, con el costo de cada una y su modelo de negocio.',
+        descripcionLarga: 'Parte de la masa y la costra del taller de Rosca de Reyes de Endulcora. Cada fórmula trae ingredientes en gramos, procedimiento paso a paso, tip del chef, vida útil y su costo con precio sugerido de venta.\n\nIncluye un capítulo de negocio: cómo vender 30 roscas en preventa, la mezcla de roscas clásicas y de tendencia que más deja, calendario de venta del 1 de diciembre a la Candelaria, empaque y etiqueta.\n\nSolo PDF de 114 páginas con fotos a color. Se descarga al confirmar el pago.',
+        bullets: ['55 fórmulas con foto', 'Costo y precio sugerido de cada rosca', 'Capítulo de modelo de negocio: preventa de 30 roscas', 'Calendario de venta, empaque y etiqueta', 'Solo PDF (114 páginas)'],
+      },
+      {
+        flag: '_migEbookTrufas', titulo: 'Trufas', carpetaSeed: 'trufas', apartado: 'panaderia',
+        pdf: 'Trufas_Endulcora.pdf', portada: 'Portada_Foto.jpg',
+        subtitulo: 'Para venta · 55 fórmulas + modelo de negocio',
+        descripcionCorta: '55 trufas para vender: clásicas, navideñas y con licor, de tendencia (como la Dubái), mexicanas y del mundo, y formatos de alto nivel, con el costo de cada una y su modelo de negocio.',
+        descripcionLarga: 'Parte de la ganache, el boleado y la cobertura del taller de Trufas Navideñas de Endulcora. Cada fórmula trae ingredientes en gramos, procedimiento paso a paso, tip del chef, vida útil y su costo con precio sugerido de venta.\n\nIncluye un capítulo de negocio: cómo vender 40 cajas de regalo, la mezcla de sabores clásicos y de tendencia que más deja, calendario de venta de todo el año, empaque y etiqueta.\n\nSolo PDF con fotos a color. Se descarga al confirmar el pago.',
+        bullets: ['55 fórmulas con foto', 'Costo y precio sugerido de cada trufa', 'Capítulo de modelo de negocio: 40 cajas de regalo', 'Calendario de venta, empaque y etiqueta', 'Solo PDF'],
+      },
+    ];
+    for (const e of EBOOKS_SOLO_PDF) {
+      if (data[e.flag]) continue;
+      const SEED_DIR = path.join(__dirname, '..', 'seed-archivos', e.carpetaSeed);
+      if (!fs.existsSync(path.join(SEED_DIR, e.pdf))) continue;
+      data[e.flag] = true;
+      changed = true;
+      if (data.products.some((x) => x.categoria === 'ebook' && x.titulo === e.titulo)) continue;
+      const item = {
+        id: nextId(data.products), orden: data.products.length, categoria: 'ebook', etiqueta: 'Nuevo', destacado: '',
+        titulo: e.titulo, subtitulo: e.subtitulo, descripcionCorta: e.descripcionCorta, descripcionLarga: e.descripcionLarga,
+        bullets: e.bullets, precio: '150', precioAnterior: '', precioMembresia: '', boton: 'Comprar eBook',
+        imagen: '', galeria: [], archivo: '', archivoNombre: '', slug: '', productosRelacionados: [],
+        esPaquete: false, ocultoEnCatalogo: false, apartado: e.apartado,
+      };
+      item.slug = slugUnico(e.titulo, data.products, item.id);
+      const destinoPdf = `${crypto.randomUUID()}.pdf`;
+      fs.copyFileSync(path.join(SEED_DIR, e.pdf), path.join(UPLOAD_DIR, destinoPdf));
+      item.archivo = `/uploads/${destinoPdf}`;
+      item.archivoNombre = e.pdf;
+      if (fs.existsSync(path.join(SEED_DIR, e.portada))) {
+        const destinoImg = `${crypto.randomUUID()}${path.extname(e.portada)}`;
+        fs.copyFileSync(path.join(SEED_DIR, e.portada), path.join(UPLOAD_DIR, destinoImg));
+        item.imagen = `/uploads/${destinoImg}`;
+      }
+      data.products.push(item);
+    }
+    // Desde el 18 dic 2026 los eBooks son solo PDF + modelo de negocio: se
+    // quitan de las fichas las menciones al anexo Excel y a la app.
+    if (!data._migFichasSinAnexos) {
+      const RE = /anexo|excel|\bapp\b|aplicaci[oó]n|hoja de c[aá]lculo/i;
+      (data.products || []).forEach((p) => {
+        if (p.categoria !== 'ebook' || p.esPaquete) return;
+        if (Array.isArray(p.bullets)) p.bullets = p.bullets.filter((b) => !RE.test(String(b)));
+        ['descripcionCorta', 'descripcionLarga', 'subtitulo'].forEach((k) => {
+          if (typeof p[k] !== 'string' || !RE.test(p[k])) return;
+          p[k] = p[k].split(/(?<=[.!?])\s+|\n/).filter((f) => !RE.test(f)).join(' ').trim();
+        });
+      });
+      data._migFichasSinAnexos = true;
+      changed = true;
+    }
     // Portadas con fotografia real del platillo/bebida, para reemplazar la
     // caratula generica (autogenerada de la primera pagina del PDF) cuando
     // el cliente manda fotos profesionales. Corre una sola vez por producto
