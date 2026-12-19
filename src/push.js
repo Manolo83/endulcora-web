@@ -251,7 +251,7 @@ async function avisoEbookNuevo() {
   const p = ebooks.find((e) => !vistos.includes(e.id));
   if (!p) return null;
   await setConfig('ebooks_vistos', JSON.stringify([...vistos, p.id]));
-  return { clave: `ebook-${p.id}`, tipo: 'ebook', titulo: `📚 eBook nuevo: ${p.titulo}`, cuerpo: `Recetas paso a paso con costeo, PDF + app para tu celular. $${p.precio}.`, url: utm(`${SITE}/ebooks/${p.slug}`, 'ebook-nuevo'), imagen: img(p.imagen) };
+  return { clave: `ebook-${p.id}`, tipo: 'ebook', titulo: `📚 eBook nuevo: ${p.titulo}`, cuerpo: `Recetas paso a paso con costeo, PDF + modelo de negocio. $${p.precio}.`, url: utm(`${SITE}/ebooks/${p.slug}`, 'ebook-nuevo'), imagen: img(p.imagen) };
 }
 
 // Nurturing: 2 al dia, rotando temas con lo que hay vigente en el sitio.
@@ -314,7 +314,7 @@ function opcionesNurturing(t, tarde = t.hora >= 15) {
         { tema: 'lun-2', titulo: '👩‍🍳 ¿Cuál te late?', cuerpo: 'Escríbenos y te decimos qué fechas quedan esta semana.', url: wa('Hola, ¿qué talleres tienen esta semana?') }],
     2: (() => { const e = ebookDeLaSemana(t); return e ? [{ tema: 'mar-1', titulo: `📖 ${e.titulo}`, cuerpo: 'Recetas paso a paso con costeo para vender. $150, descarga al momento.', url: utm(`${SITE}/ebooks/${e.slug}`, 'plan-mar'), imagen: img(e.imagen) },
         { tema: 'mar-2', titulo: '🍰 Tus recetas, con costeo para vender', cuerpo: `Llévate ${e.titulo} hoy y empieza a preparar tus pedidos.`, url: utm(`${SITE}/ebooks/${e.slug}`, 'plan-mar'), imagen: img(e.imagen) }] : []; })(),
-    3: [{ tema: 'mie-1', titulo: '💜 Club Endulcora: $100 al mes', cuerpo: 'Recetario del mes, revista, todos los ebooks y 2 talleres al mes a $600. Pregúntanos.', url: club },
+    3: [{ tema: 'mie-1', titulo: '💜 Club Endulcora: $100 al mes', cuerpo: 'Recetario y revista del mes, 1 ebook nuevo al mes, calculadora de costos y 2 talleres al mes a $600. Pregúntanos.', url: club },
         { tema: 'mie-2', titulo: '📰 La revista de Endulcora', cuerpo: 'Recetas, costeo e ideas para vender. Gratis para miembros del Club.', url: club }],
     4: [avisoRescate(t, false), avisoRescate(t, true)],
     5: [avisoPaquete(false), avisoPaquete(true)],
@@ -326,7 +326,7 @@ function opcionesNurturing(t, tarde = t.hora >= 15) {
   const hoy = (plan[t.dia] || []).filter(Boolean);
   const o = hoy[tarde ? 1 : 0] || hoy[0];
   if (o) return [o];
-  return [{ tema: 'club', titulo: '💜 Club Endulcora: $100 al mes', cuerpo: 'Recetario del mes, revista, todos los ebooks y 2 talleres al mes a $600.', url: club }];
+  return [{ tema: 'club', titulo: '💜 Club Endulcora: $100 al mes', cuerpo: 'Recetario y revista del mes, 1 ebook nuevo al mes, calculadora de costos y 2 talleres al mes a $600.', url: club }];
 }
 
 function avisoProgramado(t) {
