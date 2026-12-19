@@ -2483,6 +2483,8 @@ router.get('/api/campanas/medicion', requireAdmin, async (req, res) => {
 });
 
 // Encuesta del emprendedor: lista y conteos (?formato=csv).
+router.get('/api/links-clics', requireAdminOLectura, (req, res) => res.json(store.getClicsLinks()));
+
 router.get('/api/encuesta-emprendedor', requireAdminOLectura, (req, res) => {
   const filas = store.getEncuestasEmprendedor();
   if (req.query.formato === 'csv') {

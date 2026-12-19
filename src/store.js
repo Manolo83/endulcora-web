@@ -2607,7 +2607,21 @@ function claveSesionClaseEnVivo(youtubeId, fecha) {
   return youtubeId ? `yt:${youtubeId}` : fecha;
 }
 
+// Clics de la página /links (reemplaza al Linktree de las bios). 19 dic 2026.
+function registrarClicLink(clave) {
+  const d = load();
+  if (!d.clicsLinks) d.clicsLinks = {};
+  const dia = new Date(Date.now() - 6 * 3600 * 1000).toISOString().slice(0, 10);
+  const c = d.clicsLinks[clave] || (d.clicsLinks[clave] = { total: 0, dias: {} });
+  c.total += 1;
+  c.dias[dia] = (c.dias[dia] || 0) + 1;
+  save();
+}
+function getClicsLinks() { return load().clicsLinks || {}; }
+
 module.exports = {
+  registrarClicLink,
+  getClicsLinks,
   init,
   flush,
   UPLOAD_DIR,

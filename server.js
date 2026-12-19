@@ -350,6 +350,26 @@ app.get(['/tienda', '/ebooks', '/anexos', '/recetarios', /^\/ebooks-[a-z0-9]+(?:
   res.sendFile(path.join(__dirname, 'public', 'categoria.html'));
 });
 
+// Página de links para las bios (IG, TikTok, FB) con clics medidos.
+const LINKS_BIO = {
+  whatsapp: 'https://wa.me/5215575933916?text=' + encodeURIComponent('Hola, vengo de sus redes y quiero información.'),
+  talleres: '/calendario?utm_source=bio&utm_medium=links',
+  ebooks: '/elige-tus-ebooks?utm_source=bio&utm_medium=links',
+  blog: '/blog?utm_source=bio&utm_medium=links',
+  revista: '/encuesta?utm_source=bio&utm_medium=links',
+  membresia: '/membresia?utm_source=bio&utm_medium=links',
+  app: '/descargar-app?utm_source=bio&utm_medium=links',
+};
+app.get(['/links', '/link'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'links.html'));
+});
+app.get('/l/:clave', (req, res) => {
+  const destino = LINKS_BIO[req.params.clave];
+  if (!destino) return res.redirect('/links');
+  try { store.registrarClicLink(req.params.clave); } catch (e) { /* sin base: igual redirige */ }
+  res.redirect(302, destino);
+});
+
 app.get('/calendario', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'calendario.html'));
 });
