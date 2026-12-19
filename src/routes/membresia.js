@@ -795,6 +795,28 @@ router.get('/ebooks/:id/pagina/:numero', async (req, res) => {
   }
 });
 
+
+// Calculadora de costos para miembros (6 paneles). Los datos los captura cada
+// miembro y se guardan en usuario.calculadora (JSON, máx. 400 KB).
+function miembroActivo(req) {
+  const u = req.session && req.session.userId ? store.getUserById(req.session.userId) : null;
+  return u && u.membresiaEstado === 'activa' ? u : null;
+}
+router.get('/calculadora', (req, res) => {
+  const u = miembroActivo(req);
+  if (!u && !esAdmin(req)) return res.status(403).json({ error: 'La calculadora completa es para miembros.' });
+  res.json({ datos: (u && u.calculadora) || null });
+});
+router.put('/calculadora', express.json({ limit: '450kb' }), (req, res) => {
+  const u = miembroActivo(req);
+  if (!u) return res.status(403).json({ error: 'La calculadora completa es para miembros.' });
+  const datos = req.body && req.body.datos;
+  if (!datos || typeof datos !== 'object') return res.status(400).json({ error: 'Datos no válidos.' });
+  if (JSON.stringify(datos).length > 400000) return res.status(413).json({ error: 'Son demasiados datos.' });
+  store.updateUser(u.id, { calculadora: datos, calculadoraActualizada: new Date().toISOString() });
+  res.json({ ok: true });
+});
+
 module.exports = router;
 module.exports.linkVistaMasterclass = linkVistaMasterclass;
 module.exports.sincronizarPagosDePreapproval = sincronizarPagosDePreapproval;

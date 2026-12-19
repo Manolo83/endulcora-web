@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de costos · Miembros Endulcora</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--vino:#4E1454;--morado:#7A2E7E;--flama:#F5A623;--crema:#FBF4E9;--carbon:#2b2b2b;--gris:#8a8a8a}
+*{box-sizing:border-box}body{margin:0;font-family:Poppins,sans-serif;background:var(--crema);color:var(--carbon);font-size:14px}
+h1,h2,h3{font-family:'Baloo 2',sans-serif;color:var(--vino);margin:0}
+header{background:var(--vino);color:#fff;padding:18px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{color:#fff;font-size:24px}header small{color:#f5d9a0}
+.estado{font-size:12px;color:#f5d9a0}
+nav{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;background:#fff;border-bottom:1px solid #eadfce;position:sticky;top:0;z-index:5}
+nav button{flex:none;border:0;border-radius:999px;padding:9px 14px;background:var(--crema);color:var(--vino);font-weight:600;cursor:pointer;font-family:inherit}
+nav button.on{background:var(--vino);color:#fff}
+main{max-width:1150px;margin:0 auto;padding:20px 16px 80px}
+.panel{display:none}.panel.on{display:block}
+.card{background:#fff;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 1px 0 #eadfce}
+.ayuda{color:var(--gris);font-size:13px;margin:6px 0 0}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--gris);padding:6px 4px;border-bottom:1px solid #eee}
+td{padding:4px;border-bottom:1px solid #f3ede3;vertical-align:middle}
+.tabla{overflow-x:auto}
+input,select{width:100%;min-width:70px;border:1px solid #e2d6c4;border-radius:9px;padding:7px 8px;font-family:inherit;font-size:13px;background:#fffdf9}
+input[type=checkbox]{width:auto;min-width:0}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{border:0;border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer;font-family:inherit;font-size:13px}
+.btn.p{background:var(--vino);color:#fff}.btn.s{background:var(--crema);color:var(--vino)}.btn.f{background:var(--flama);color:var(--vino)}
+.x{background:none;border:0;color:#c44;cursor:pointer;font-size:18px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+label span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--gris);margin-bottom:4px}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.kpi{background:var(--vino);color:#fff;border-radius:16px;padding:14px}.kpi b{display:block;font-family:'Baloo 2';font-size:26px;color:var(--flama)}.kpi small{color:#e8d3ea}
+.kpi.c{background:#fff;color:var(--carbon);border:1px solid #eadfce}.kpi.c b{color:var(--vino)}.kpi.c small{color:var(--gris)}
+.aviso{background:#fff3da;border-radius:12px;padding:10px 12px;color:var(--vino);font-size:13px;margin-top:10px}
+.levent{background:linear-gradient(120deg,#D85A30,#EF9F27);color:#fff;border-radius:18px;padding:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:24px}
+.levent h3{color:#fff}.levent a{background:#fff;color:#D85A30;text-decoration:none;font-weight:700;border-radius:999px;padding:10px 18px}
+.bloqueo{text-align:center;padding:60px 20px}
+.fila{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Calculadora de costos</h1><small>Membresía Endulcora · tus datos se guardan en tu cuenta</small></div>
+  <div class="fila" style="margin:0"><span class="estado" id="estado">Cargando…</span>
+    <button class="btn f" id="bEjemplo">Cargar ejemplo</button>
+    <button class="btn s" id="bCsv">Descargar resumen (CSV)</button>
+    <a class="btn s" href="/membresia" style="text-decoration:none">← Mi membresía</a></div>
+</header>
+<nav id="tabs"></nav>
+<main id="app"></main>
+
+<script>
+const $=s=>document.querySelector(s);
+const mx=n=>(isFinite(n)?n:0).toLocaleString('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:2});
+const pc=n=>(isFinite(n)?n:0).toLocaleString('es-MX',{maximumFractionDigits:1})+' %';
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const PAISES={MX:{n:'México',iva:16},CO:{n:'Colombia',iva:19},AR:{n:'Argentina',iva:21},CL:{n:'Chile',iva:19},PE:{n:'Perú',iva:18},ES:{n:'España',iva:10},US:{n:'Estados Unidos',iva:8},OTRO:{n:'Otro',iva:0}};
+const VACIO=()=>({insumos:[],recetas:[],venta:{pais:'MX',impuesto:16,incluye:true,tarjeta:3.5,app:30,redondeo:5,competencia:{}},fijos:[],mezcla:{}});
+
+function ejemplo(){
+  const i=(n,u,c,p,b,ne)=>({id:uid(),nombre:n,unidad:u,cantidad:c,precio:p,bruto:b||0,neto:ne||0});
+  const ins=[i('Harina de trigo','g',1000,28),i('Azúcar','g',1000,32),i('Mantequilla','g',1000,210),i('Huevo','pza',30,95),i('Leche','ml',1000,27),i('Fresa','g',1000,80,1000,850),i('Queso crema','g',1000,150),i('Caja para pastel','pza',10,120)];
+  const f=n=>ins.find(x=>x.nombre===n).id;
+  return {...VACIO(),insumos:ins,
+    recetas:[{id:uid(),nombre:'Pastel de fresas (12 rebanadas)',porciones:12,minutos:90,hora:80,energia:25,empaque:12,indirectos:10,merma:5,
+      ing:[{i:f('Harina de trigo'),c:300},{i:f('Azúcar'),c:280},{i:f('Mantequilla'),c:200},{i:f('Huevo'),c:5},{i:f('Leche'),c:250},{i:f('Fresa'),c:500},{i:f('Queso crema'),c:400},{i:f('Caja para pastel'),c:1}]}],
+    venta:{pais:'MX',impuesto:16,incluye:true,tarjeta:3.5,app:30,redondeo:5,competencia:{}},
+    fijos:[{id:uid(),c:'Renta',m:6000},{id:uid(),c:'Luz y gas',m:1500},{id:uid(),c:'Internet y teléfono',m:600},{id:uid(),c:'Sueldos fijos',m:8000},{id:uid(),c:'Publicidad',m:1500}],
+    mezcla:{}};
+}
+
+let D=VACIO(), guardarT=null, esMiembro=false;
+const PANELES=[['ins','1 · Insumos'],['mer','2 · Mermas y rendimiento'],['rec','3 · Receta estandarizada'],['ven','4 · Precio de venta y carta'],['sug','5 · Precio completo sugerido'],['eq','6 · Punto de equilibrio']];
+let actual=location.hash.slice(1)||'ins';
+
+// ---------- cálculos ----------
+function rendimiento(x){return x.bruto>0&&x.neto>0?Math.min(1,x.neto/x.bruto):1}
+function costoUnit(x){const c=num(x.cantidad);return c>0?num(x.precio)/c:0}
+function costoReal(x){return costoUnit(x)/rendimiento(x)}
+function calcReceta(r){
+  let ins=0;(r.ing||[]).forEach(g=>{const x=D.insumos.find(y=>y.id===g.i);if(x)ins+=costoReal(x)*num(g.c)});
+  const mano=num(r.minutos)/60*num(r.hora), energia=num(r.energia), emp=num(r.empaque);
+  const directo=ins+mano+energia+emp, ind=directo*num(r.indirectos)/100;
+  const total=(directo+ind)/(1-Math.min(.9,num(r.merma)/100)); const porc=Math.max(1,num(r.porciones));
+  return {ins,mano,energia,emp,ind,total,porcion:total/porc,porc};
+}
+function precioDe(costo,margen){const v=D.venta, m=Math.min(.95,margen/100);
+  const sinImp=costo/(1-m), imp=num(v.impuesto)/100;
+  const conImp=sinImp*(1+imp);
+  const red=x=>{const r=num(v.redondeo);return r>0?Math.ceil(x/r)*r:x};
+  const mostrador=red(v.incluye?conImp:sinImp);
+  const tarjeta=red(mostrador/(1-num(v.tarjeta)/100));
+  const app=red(mostrador/(1-num(v.app)/100));
+  return {sinImp,conImp,mostrador,tarjeta,app};
+}
+function netoDe(precioCliente,comision){const v=D.venta;const sinCom=precioCliente*(1-comision/100);return v.incluye?sinCom/(1+num(v.impuesto)/100):sinCom}
+
+// ---------- render ----------
+function tabs(){$('#tabs').innerHTML=PANELES.map(([k,t])=>`<button data-t="${k}" class="${k===actual?'on':''}">${t}</button>`).join('')}
+function render(){
+  tabs();
+  if(!esMiembro){$('#app').innerHTML=`<div class="card bloqueo"><h2>La calculadora completa es para miembros</h2><p class="ayuda">Control de insumos, mermas, recetas estandarizadas, precio con impuestos y comisiones, precio sugerido y punto de equilibrio.</p><p><a class="btn p" style="text-decoration:none" href="/membresia">Hazte miembro →</a></p></div>`+levent();return}
+  const f={ins:pIns,mer:pMer,rec:pRec,ven:pVen,sug:pSug,eq:pEq}[actual]||pIns;
+  $('#app').innerHTML=f()+levent();
+}
+function levent(){return `<div class="levent"><div><h3>¿Quieres que tu negocio sí deje dinero?</h3><p style="margin:4px 0 0">Taller de emprendimiento de Levent: precios, ventas y plan de negocio para tu cocina.</p></div><a target="_blank" rel="noopener" href="https://wa.me/525547666806?text=${encodeURIComponent('Hola, soy miembro de Endulcora y quiero información del taller de emprendimiento de Levent.')}">Quiero informes por WhatsApp</a></div>`}
+const opc=(arr,sel)=>arr.map(([v,t])=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(t)}</option>`).join('');
+const inp=(path,val,type='number',extra='')=>`<input data-p="${path}" type="${type}" value="${esc(val)}" ${type==='number'?'step="any" min="0"':''} ${extra}>`;
+
+function pIns(){
+  return `<div class="card"><h2>1 · Control de insumos</h2><p class="ayuda">Captura cómo compras cada insumo: la presentación y lo que pagas. Calculamos el costo por gramo, mililitro o pieza. Cuando cambie un precio, actualízalo aquí y todas tus recetas se recalculan.</p>
+  <div class="tabla"><table><tr><th>Insumo</th><th>Unidad</th><th>Presentación</th><th>Precio pagado</th><th class="num">Costo por unidad</th><th class="num">Costo real (con merma)</th><th></th></tr>
+  ${D.insumos.map((x,k)=>`<tr><td>${inp(`insumos.${k}.nombre`,x.nombre,'text')}</td><td><select data-p="insumos.${k}.unidad">${opc([['g','g'],['ml','ml'],['pza','pza']],x.unidad)}</select></td><td>${inp(`insumos.${k}.cantidad`,x.cantidad)}</td><td>${inp(`insumos.${k}.precio`,x.precio)}</td><td class="num">${mx(costoUnit(x))}/${x.unidad}</td><td class="num">${mx(costoReal(x))}/${x.unidad}</td><td><button class="x" data-del="insumos.${k}">×</button></td></tr>`).join('')}
+  </table></div><div class="fila"><button class="btn p" data-add="insumo">+ Agregar insumo</button></div></div>`;
+}
+function pMer(){
+  return `<div class="card"><h2>2 · Mermas y rendimiento</h2><p class="ayuda">Pesa el insumo como lo compras (bruto) y ya limpio y listo para usar (neto). Por ejemplo, 1 kg de fresa que queda en 850 g sin hojas rinde 85 %. Deja en blanco lo que no tiene merma.</p>
+  <div class="tabla"><table><tr><th>Insumo</th><th>Peso bruto</th><th>Peso neto útil</th><th class="num">Rendimiento</th><th class="num">Merma</th><th class="num">Costo sin merma</th><th class="num">Costo real</th></tr>
+  ${D.insumos.map((x,k)=>{const r=rendimiento(x);return `<tr><td>${esc(x.nombre)}</td><td>${inp(`insumos.${k}.bruto`,x.bruto||'')}</td><td>${inp(`insumos.${k}.neto`,x.neto||'')}</td><td class="num">${pc(r*100)}</td><td class="num">${pc((1-r)*100)}</td><td class="num">${mx(costoUnit(x))}/${x.unidad}</td><td class="num"><b>${mx(costoReal(x))}/${x.unidad}</b></td></tr>`}).join('')||'<tr><td colspan=7 class="ayuda">Primero agrega insumos en el panel 1.</td></tr>'}
+  </table></div><div class="aviso">La merma de producción (piezas que se rompen o no se venden) se captura en cada receta, en el panel 3.</div></div>`;
+}
+function pRec(){
+  const ops=[['','Elige insumo…'],...D.insumos.map(x=>[x.id,x.nombre+' ('+x.unidad+')'])];
+  return D.recetas.map((r,k)=>{const c=calcReceta(r);return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><h2 style="flex:1">${inp(`recetas.${k}.nombre`,r.nombre,'text','style="font-weight:700;font-size:16px"')}</h2><button class="x" data-del="recetas.${k}">×</button></div>
+  <div class="tabla" style="margin-top:10px"><table><tr><th>Insumo</th><th>Cantidad</th><th class="num">Costo</th><th></th></tr>
+  ${(r.ing||[]).map((g,j)=>{const x=D.insumos.find(y=>y.id===g.i);return `<tr><td><select data-p="recetas.${k}.ing.${j}.i">${opc(ops,g.i)}</select></td><td>${inp(`recetas.${k}.ing.${j}.c`,g.c)}</td><td class="num">${mx(x?costoReal(x)*num(g.c):0)}</td><td><button class="x" data-del="recetas.${k}.ing.${j}">×</button></td></tr>`}).join('')}
+  </table></div><div class="fila"><button class="btn s" data-add="ing.${k}">+ Ingrediente</button></div>
+  <div class="grid" style="margin-top:14px">
+   <label><span>Rinde (porciones o piezas)</span>${inp(`recetas.${k}.porciones`,r.porciones)}</label>
+   <label><span>Minutos de trabajo</span>${inp(`recetas.${k}.minutos`,r.minutos)}</label>
+   <label><span>Pago por hora</span>${inp(`recetas.${k}.hora`,r.hora)}</label>
+   <label><span>Gas / luz del lote</span>${inp(`recetas.${k}.energia`,r.energia)}</label>
+   <label><span>Empaque extra del lote</span>${inp(`recetas.${k}.empaque`,r.empaque)}</label>
+   <label><span>Gastos indirectos %</span>${inp(`recetas.${k}.indirectos`,r.indirectos)}</label>
+   <label><span>Merma de producción %</span>${inp(`recetas.${k}.merma`,r.merma)}</label></div>
+  <div class="kpis" style="margin-top:14px"><div class="kpi c"><small>Insumos</small><b>${mx(c.ins)}</b></div><div class="kpi c"><small>Mano de obra</small><b>${mx(c.mano)}</b></div><div class="kpi c"><small>Costo del lote</small><b>${mx(c.total)}</b></div><div class="kpi"><small>Costo por porción</small><b>${mx(c.porcion)}</b></div></div></div>`}).join('')
+  +`<div class="card"><h2>3 · Receta estandarizada para costos</h2><p class="ayuda">Arma cada receta con tus insumos (cantidades en g, ml o piezas), cuánto rinde, el tiempo de trabajo y los extras. Tip: los recetarios de tu ebook del mes traen las cantidades.</p><div class="fila"><button class="btn p" data-add="receta">+ Nueva receta</button></div></div>`;
+}
+function pVen(){
+  const v=D.venta;
+  const rows=D.recetas.map(r=>{const c=calcReceta(r);const m=num(r.margen??60);const p=precioDe(c.porcion,m);const comp=(v.competencia[r.id]||'').split(/[,\s]+/).map(num).filter(x=>x>0);const prom=comp.length?comp.reduce((a,b)=>a+b,0)/comp.length:0;
+    const dif=prom?(p.mostrador/prom-1)*100:null;
+    return `<tr><td>${esc(r.nombre)}</td><td class="num">${mx(c.porcion)}</td><td><input data-r="${r.id}" data-k="margen" type="number" value="${m}" style="width:70px"></td><td class="num">${pc(c.porcion/(p.sinImp||1)*100)}</td><td class="num">${mx(p.sinImp)}</td><td class="num">${mx(p.conImp)}</td><td class="num"><b>${mx(p.mostrador)}</b></td><td><input data-r="${r.id}" data-k="comp" type="text" placeholder="ej. 65, 80, 72" value="${esc(v.competencia[r.id]||'')}"></td><td class="num">${prom?mx(prom):'—'}</td><td class="num">${dif===null?'—':(dif>0?'+':'')+pc(dif)}</td></tr>`}).join('');
+  return `<div class="card"><h2>4 · Precio de venta y precio de carta</h2><p class="ayuda">Elige tu país e impuesto, si tu precio de carta ya lo incluye y a cuánto redondeas. Anota precios de la competencia separados por comas para comparar.</p>
+  <div class="grid" style="margin-top:12px">
+   <label><span>País</span><select data-p="venta.pais" id="pais">${opc(Object.entries(PAISES).map(([k,x])=>[k,x.n]),v.pais)}</select></label>
+   <label><span>Impuesto al consumo %</span>${inp('venta.impuesto',v.impuesto)}</label>
+   <label><span>¿Precio de carta incluye impuesto?</span><select data-p="venta.incluye">${opc([['true','Sí, incluido'],['false','No, se suma aparte']],String(v.incluye))}</select></label>
+   <label><span>Comisión de tarjeta / terminal %</span>${inp('venta.tarjeta',v.tarjeta)}</label>
+   <label><span>Comisión de apps de entrega %</span>${inp('venta.app',v.app)}</label>
+   <label><span>Redondear a múltiplos de</span>${inp('venta.redondeo',v.redondeo)}</label></div>
+  <div class="aviso">Revisa con tu contador tu régimen: algunos alimentos tienen tasa distinta (en México muchos alimentos sin preparar van a 0 %, y consumir en el local o llevar cambia la tasa).</div></div>
+  <div class="card"><div class="tabla"><table><tr><th>Producto</th><th class="num">Costo porción</th><th>Margen %</th><th class="num">Food cost</th><th class="num">Precio sin impuesto</th><th class="num">Con impuesto</th><th class="num">Precio de carta</th><th>Competencia</th><th class="num">Promedio</th><th class="num">Tú vs. mercado</th></tr>${rows||'<tr><td colspan=10 class="ayuda">Primero arma una receta en el panel 3.</td></tr>'}</table></div>
+  <p class="ayuda">Food cost sano en repostería: 25 %–35 %. Si quedas muy arriba del mercado, revisa merma, tamaño de porción o insumos antes de bajar tu margen.</p></div>`;
+}
+function pSug(){
+  const v=D.venta;
+  const rows=D.recetas.map(r=>{const c=calcReceta(r);const m=num(r.margen??60);const p=precioDe(c.porcion,m);const may=precioDe(c.porcion,Math.max(25,m-20));
+    const gMost=netoDe(p.mostrador,0)-c.porcion, gTar=netoDe(p.tarjeta,num(v.tarjeta))-c.porcion, gApp=netoDe(p.app,num(v.app))-c.porcion;
+    return `<tr><td>${esc(r.nombre)}</td><td class="num">${mx(c.porcion)}</td><td class="num"><b>${mx(p.mostrador)}</b><br><small>gana ${mx(gMost)}</small></td><td class="num">${mx(p.tarjeta)}<br><small>gana ${mx(gTar)}</small></td><td class="num">${mx(p.app)}<br><small>gana ${mx(gApp)}</small></td><td class="num">${mx(may.mostrador)}</td><td class="num">${mx(gMost*c.porc)}</td></tr>`}).join('');
+  return `<div class="card"><h2>5 · Precio completo sugerido</h2><p class="ayuda">Tu precio final por canal, ya con costo real, merma, mano de obra, indirectos, impuesto y comisiones. «Gana» es lo que te queda limpio por porción después de impuesto y comisión.</p>
+  <div class="tabla"><table><tr><th>Producto</th><th class="num">Costo</th><th class="num">Mostrador / efectivo</th><th class="num">Con tarjeta</th><th class="num">En apps</th><th class="num">Mayoreo</th><th class="num">Ganancia por lote</th></tr>${rows||'<tr><td colspan=7 class="ayuda">Primero arma una receta en el panel 3.</td></tr>'}</table></div>
+  <p class="ayuda">Mayoreo = tu margen menos 20 puntos (mínimo 25 %).</p></div>`;
+}
+function pEq(){
+  const totF=D.fijos.reduce((a,x)=>a+num(x.m),0);
+  let peso=0,cm=0;const det=D.recetas.map(r=>{const c=calcReceta(r);const p=precioDe(c.porcion,num(r.margen??60));const neto=netoDe(p.mostrador,0);const mz=num(D.mezcla[r.id]??(100/Math.max(1,D.recetas.length)));peso+=mz;cm+=(neto-c.porcion)*mz;return {r,c,p,neto,mz}});
+  const cmProm=peso?cm/peso:0, unidades=cmProm>0?Math.ceil(totF/cmProm):0;
+  const ventas=det.reduce((a,d)=>a+d.p.mostrador*d.mz,0)/(peso||1)*unidades;
+  return `<div class="card"><h2>6 · Punto de equilibrio</h2><p class="ayuda">Anota tus gastos fijos del mes (lo que pagas vendas o no vendas) y qué porcentaje de tus ventas es cada producto.</p>
+  <div class="tabla"><table><tr><th>Gasto fijo mensual</th><th>Monto</th><th></th></tr>${D.fijos.map((x,k)=>`<tr><td>${inp(`fijos.${k}.c`,x.c,'text')}</td><td>${inp(`fijos.${k}.m`,x.m)}</td><td><button class="x" data-del="fijos.${k}">×</button></td></tr>`).join('')}</table></div>
+  <div class="fila"><button class="btn s" data-add="fijo">+ Gasto fijo</button></div></div>
+  <div class="card"><div class="tabla"><table><tr><th>Producto</th><th>% de tus ventas</th><th class="num">Precio</th><th class="num">Te deja por porción</th></tr>${det.map(d=>`<tr><td>${esc(d.r.nombre)}</td><td><input data-mz="${d.r.id}" type="number" value="${d.mz}" style="width:80px"></td><td class="num">${mx(d.p.mostrador)}</td><td class="num">${mx(d.neto-d.c.porcion)}</td></tr>`).join('')||'<tr><td colspan=4 class="ayuda">Primero arma una receta en el panel 3.</td></tr>'}</table></div>
+  <div class="kpis" style="margin-top:14px"><div class="kpi c"><small>Gastos fijos al mes</small><b>${mx(totF)}</b></div><div class="kpi"><small>Porciones a vender al mes</small><b>${unidades.toLocaleString('es-MX')}</b></div><div class="kpi c"><small>Por día (26 días)</small><b>${Math.ceil(unidades/26).toLocaleString('es-MX')}</b></div><div class="kpi c"><small>Ventas para no perder</small><b>${mx(ventas)}</b></div></div>
+  ${cmProm<=0&&D.recetas.length?'<div class="aviso">Con estos precios no cubres tus costos: cada venta te deja $0 o menos. Sube tu margen en el panel 4.</div>':''}</div>`;
+}
+
+// ---------- edición ----------
+function setPath(p,val){const k=p.split('.');let o=D;for(let i=0;i<k.length-1;i++)o=o[k[i]];const last=k[k.length-1];o[last]=(typeof o[last]==='number'||val===''&&!isNaN(o[last]))&&val!==''?num(val):val;
+  if(p==='venta.incluye')D.venta.incluye=val==='true';
+  if(p==='venta.pais'){D.venta.pais=val;D.venta.impuesto=PAISES[val].iva}}
+function numPath(p){return /\.(cantidad|precio|bruto|neto|c|porciones|minutos|hora|energia|empaque|indirectos|merma|impuesto|tarjeta|app|redondeo|m)$/.test(p)}
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.p){const p=t.dataset.p;let v=t.value;const k=p.split('.');let o=D;for(let i=0;i<k.length-1;i++)o=o[k[i]];
+    if(p==='venta.incluye')o.incluye=v==='true';else if(p==='venta.pais'){o.pais=v;o.impuesto=PAISES[v].iva}else o[k[k.length-1]]=numPath(p)?num(v):v;}
+  else if(t.dataset.r){const r=D.recetas.find(x=>x.id===t.dataset.r);if(t.dataset.k==='margen')r.margen=num(t.value);else D.venta.competencia[r.id]=t.value}
+  else if(t.dataset.mz){D.mezcla[t.dataset.mz]=num(t.value)}
+  else return;
+  render();guardar();
+});
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.dataset.t){actual=t.dataset.t;location.hash=actual;render();window.scrollTo(0,0);return}
+  if(t.dataset.del){if(!confirmarBorrado(t.dataset.del))return;const k=t.dataset.del.split('.');let o=D;for(let i=0;i<k.length-1;i++)o=o[k[i]];o.splice(+k[k.length-1],1);render();guardar();return}
+  const a=t.dataset.add;if(!a)return;
+  if(a==='insumo')D.insumos.push({id:uid(),nombre:'',unidad:'g',cantidad:1000,precio:0,bruto:0,neto:0});
+  else if(a==='receta')D.recetas.push({id:uid(),nombre:'Nueva receta',porciones:10,minutos:60,hora:80,energia:0,empaque:0,indirectos:10,merma:5,margen:60,ing:[]});
+  else if(a==='fijo')D.fijos.push({id:uid(),c:'',m:0});
+  else if(a.startsWith('ing.'))D.recetas[+a.slice(4)].ing.push({i:'',c:0});
+  render();guardar();
+});
+function confirmarBorrado(){return true}
+
+// ---------- guardado ----------
+function estado(t){$('#estado').textContent=t}
+function guardar(){localStorage.setItem('calcEndulcora',JSON.stringify(D));estado('Guardando…');clearTimeout(guardarT);
+  guardarT=setTimeout(async()=>{try{const r=await fetch('/api/membresia/calculadora',{method:'PUT',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({datos:D})});estado(r.ok?'Guardado en tu cuenta ✓':'Guardado solo en este dispositivo')}catch(e){estado('Sin conexión: guardado en este dispositivo')}},900)}
+$('#bEjemplo').onclick=()=>{if(D.insumos.length&&!confirm('Esto reemplaza tus datos por el ejemplo. ¿Seguir?'))return;D=ejemplo();render();guardar()};
+$('#bCsv').onclick=()=>{const v=D.venta;const L=[['Producto','Costo por porción','Margen %','Precio carta','Con tarjeta','En apps','Mayoreo']];
+  D.recetas.forEach(r=>{const c=calcReceta(r),m=num(r.margen??60),p=precioDe(c.porcion,m),may=precioDe(c.porcion,Math.max(25,m-20));L.push([r.nombre,c.porcion.toFixed(2),m,p.mostrador.toFixed(2),p.tarjeta.toFixed(2),p.app.toFixed(2),may.mostrador.toFixed(2)])});
+  const csv=L.map(f=>f.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='precios_endulcora.csv';a.click()};
+
+(async()=>{
+  try{const r=await fetch('/api/membresia/calculadora',{credentials:'same-origin'});
+    if(r.ok){esMiembro=true;const j=await r.json();D=Object.assign(VACIO(),j.datos||JSON.parse(localStorage.getItem('calcEndulcora')||'null')||{});estado(j.datos?'Datos de tu cuenta':'Empieza capturando tus insumos o carga el ejemplo')}
+    else estado('Solo miembros')}catch(e){estado('Sin conexión')}
+  D.venta=Object.assign(VACIO().venta,D.venta||{});
+  render();
+})();
+</script>
+</body>
+</html>
