@@ -6580,9 +6580,11 @@ function mostrarDetalleCliente(user){
       ev.preventDefault();
       try{
         const estado = $('clienteMembresiaEstado').value;
+        // Desde el 19 dic 2026 no se regalan meses sin domiciliar: solo se activa a mano si ya pagó por otro medio.
+        const pagado = estado === 'activa' && confirm('¿Esta persona YA PAGÓ su membresía por otro medio (transferencia, efectivo)?\n\nAceptar = sí pagó, se activan 30 días.\nCancelar = no pagó: hay que mandarle el link para domiciliar su tarjeta.');
         await api(`/admin/api/users/${user.id}/membresia`, {
           method: 'POST',
-          body: JSON.stringify({ estado }),
+          body: JSON.stringify({ estado, pagado }),
         });
         toast(`Membresía de ${user.email} actualizada a "${ETIQUETA_MEMBRESIA[estado]}".`);
         cargarClientesLista();

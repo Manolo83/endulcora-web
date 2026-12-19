@@ -162,7 +162,7 @@ function aplicarPagoAprobado(registroId, { monto, userId, ahora = new Date() } =
   if (usuario) {
     if (usuario.membresiaEstado === 'activa') {
       yaEraMiembro = true;
-    } else {
+    } else if (false) { // 19 dic 2026: ya no se da mes sin domiciliar (masterclasses descartadas)
       const conMes = regalo.activarMesPagado(usuario, {
         origen: 'acceso_anticipado',
         // El recetario se entrega un dia antes de la clase (ver

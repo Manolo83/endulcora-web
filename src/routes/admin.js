@@ -2125,8 +2125,14 @@ router.post('/api/users/:id/membresia', requireAdmin, (req, res) => {
   // Alta manual (decision de Manuel, 9 nov 2026): igual que el acceso
   // anticipado, 30 dias de acceso sin domiciliar con los recordatorios de
   // 15, 3 y 1 dias para que domicilie; si no lo hace, termina sola.
+  // 19 dic 2026 (dueño): ya no se regala acceso sin domiciliar. El alta a
+  // mano solo se permite si el admin confirma que la persona YA PAGÓ por otro
+  // medio (pagado: true). Si no, se le manda el link para domiciliar.
   if (estado === 'activa' && user.membresiaEstado !== 'activa') {
-    const act = regalo.activarMesPagado(user, { origen: 'manual' });
+    if (!(req.body && req.body.pagado === true)) {
+      return res.status(409).json({ error: 'Ya no se dan meses sin domiciliar. Mándale este link para que registre su tarjeta: ' + SITE_URL + '/membresia', link: SITE_URL + '/membresia' });
+    }
+    const act = regalo.activarMesPagado(user, { origen: 'manual-pagado' });
     return res.json({ id: act.id, membresiaEstado: act.membresiaEstado });
   }
   const patch = { membresiaEstado: estado };

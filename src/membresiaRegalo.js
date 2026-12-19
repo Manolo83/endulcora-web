@@ -6,19 +6,21 @@
 // sola cada mes, como cualquier otra membresia.
 const store = require('./store');
 
-const DIAS_REGALO = 30;
+// 19 dic 2026 (dueño): el regalo baja de 30 a 7 días y solo con tarjeta domiciliada.
+const DIAS_REGALO = 7;
+const DIAS_MES_PAGADO = 30;
 // Dias antes de que termine el regalo en los que se le avisa (en su cuenta
 // de endulcora.com y por correo). Ordenados de mayor a menor.
 // Correo de aviso: uno solo, 5 dias antes de que termine (dia 25 del mes,
 // plan de ventas). El aviso dentro del sitio sale desde los 15 dias.
 // 4 nov 2026 (Manuel): mes gratis para todos; avisos por correo a los 7,
 // 3 y 1 dias, y el contador siempre visible en su cuenta.
-const RECORDATORIOS_REGALO = [7, 3, 1];
+const RECORDATORIOS_REGALO = [3, 1];
 const DIAS_AVISO_SITIO = DIAS_REGALO;
 const DIA_MS = 24 * 60 * 60 * 1000;
 
-function fechaFinRegalo(desde = new Date()) {
-  return new Date(desde.getTime() + DIAS_REGALO * DIA_MS);
+function fechaFinRegalo(desde = new Date(), dias = DIAS_REGALO) {
+  return new Date(desde.getTime() + dias * DIA_MS);
 }
 
 function ultimos10Digitos(telefono) {
@@ -117,7 +119,7 @@ function activarMesPagado(usuario, { origen, recetarioUrl = '', recetarioNombre 
   const patch = {
     membresiaEstado: 'activa',
     membresiaOrigen: origen,
-    membresiaRegaloHasta: fechaFinRegalo(ahora).toISOString(),
+    membresiaRegaloHasta: fechaFinRegalo(ahora, DIAS_MES_PAGADO).toISOString(),
     membresiaRegaloCancelada: true,
     regaloRecordatoriosEnviados: [],
     regaloRecetarioUrl: recetarioUrl,
