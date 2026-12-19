@@ -1111,7 +1111,7 @@ async function enviarCorreoRegaloActivado({ to, nombre, siteUrl, hasta }) {
   const { error } = await client.emails.send({
     from,
     to,
-    subject: 'Tu mes de regalo en Endulcora ya está activo',
+    subject: 'Tus 7 días gratis en Endulcora ya están activos',
     html: plantillaRegalo({
       nombre,
       siteUrl,
@@ -1119,7 +1119,7 @@ async function enviarCorreoRegaloActivado({ to, nombre, siteUrl, hasta }) {
       parrafos: [
         'Tu recetario y todo el contenido de la membresía ya están en tu cuenta: recetario y revista del mes, taller online, biblioteca de clases grabadas y un eBook nuevo para leer cada mes.',
       ],
-      caja: `<b>Tu mes de regalo termina el ${fechaLegible(hasta)}.</b> Ese día se hará tu primer cargo de $100 MXN con la tarjeta que registraste en Mercado Pago, y tu membresía seguirá activa mes a mes.`,
+      caja: `<b>Tu prueba gratis termina el ${fechaLegible(hasta)}.</b> Ese día se hará tu primer cargo de $100 MXN con la tarjeta que registraste en Mercado Pago, y tu membresía seguirá activa mes a mes.`,
       botonTexto: 'Ir a mi membresía',
       letraChica: 'Te avisaremos 15, 3 y 1 días antes. Si no quieres continuar, cancela desde tu cuenta antes de esa fecha y no se hará ningún cargo.',
     }),
@@ -1170,11 +1170,11 @@ async function enviarCorreoRecordatorioRegalo({ to, nombre, siteUrl, dias, hasta
     caja = `<b>Te ${dias === 1 ? 'queda 1 día' : `quedan ${dias} días`}.</b> Si la reactivas, tu primer cargo de $100 MXN sería el ${fecha}.`;
     botonTexto = 'Reactivar mi membresía';
   } else {
-    subject = dias === 1 ? 'Mañana se renueva tu membresía Endulcora' : `Tu mes de regalo en Endulcora termina ${cuando}`;
+    subject = dias === 1 ? 'Mañana se renueva tu membresía Endulcora' : `Tu prueba gratis en Endulcora termina ${cuando}`;
     parrafos = [
       dias >= 15
-        ? 'Ya disfrutaste la mitad de tu mes de regalo. Todavía tienes el recetario del mes, la revista, el taller online y tu eBook del mes.'
-        : `Tu mes de regalo termina ${cuando}. Para no perder tu acceso no tienes que hacer nada: tu membresía se renueva sola con tu tarjeta domiciliada.`,
+        ? 'Ya vas a la mitad de tu prueba gratis. Todavía tienes el recetario del mes, la revista, el taller online y tu eBook del mes.'
+        : `Tu prueba gratis termina ${cuando}. Para no perder tu acceso no tienes que hacer nada: tu membresía se renueva sola con tu tarjeta domiciliada.`,
     ];
     caja = `<b>Te ${dias === 1 ? 'queda 1 día' : `quedan ${dias} días`}.</b> Primer cargo: $100 MXN el ${fecha}, con la tarjeta que registraste en Mercado Pago.`;
     botonTexto = 'Ver mi membresía';

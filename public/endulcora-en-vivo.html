@@ -302,7 +302,7 @@ body { background: #FBF4E9; }
         <div id="bloqueRecetarioLive" class="hidden shrink-0 rounded-2xl bg-crema/10 p-6 text-center lg:w-64">
           <p class="font-ui text-[11px] font-700 uppercase tracking-widest text-flama">Recetario de regalo</p>
           <button type="button" id="btnRecetarioLive" class="mt-4 inline-flex w-full items-center justify-center rounded-full bg-flama px-5 py-3 text-center font-ui text-[12px] font-700 uppercase leading-tight tracking-wide text-carbon hover:brightness-105 transition">Descarga aquí el recetario</button>
-          <p id="textoRecetarioLive" class="mt-3 hidden text-[12px] leading-snug text-crema/70">Incluye <strong class="text-flama">1 mes de membresía gratis</strong>. Después $100/mes, cancela cuando quieras.</p>
+          <p id="textoRecetarioLive" class="mt-3 hidden text-[12px] leading-snug text-crema/70">Incluye <strong class="text-flama">7 días de membresía gratis</strong>. Después $100/mes, cancela cuando quieras.</p>
         </div>
       </div>
     </div>
@@ -328,7 +328,7 @@ body { background: #FBF4E9; }
       <span id="chipRegaloLive" class="inline-flex rounded-full bg-flama px-3 py-1 font-ui text-[10.5px] font-700 uppercase tracking-widest text-carbon">Regalo del live</span>
       <button type="button" onclick="cerrarModalRegaloLive()" aria-label="Cerrar" class="grid h-8 w-8 shrink-0 place-items-center rounded-full text-carbon/50 hover:bg-vino/10 hover:text-vino">✕</button>
     </div>
-    <h3 id="tituloRegaloLive" class="mt-3 font-display text-2xl leading-tight text-vino">Tu recetario + 1 mes de membresía gratis</h3>
+    <h3 id="tituloRegaloLive" class="mt-3 font-display text-2xl leading-tight text-vino">Tu recetario + 7 días de membresía gratis</h3>
 
     <!-- Paso: oferta (con o sin sesion) -->
     <div id="regaloPasoOferta">
@@ -377,7 +377,7 @@ body { background: #FBF4E9; }
 
       <!-- Con sesion pero ya fue miembro (o ya uso su regalo): oferta normal -->
       <div id="regaloLiveNoElegible" class="mt-5 hidden">
-        <p class="rounded-xl bg-crema px-4 py-3 text-sm text-carbon/75">El mes de regalo es solo para quien nunca ha sido miembro. Hazte miembro y descarga el recetario de hoy junto con todo el contenido.</p>
+        <p class="rounded-xl bg-crema px-4 py-3 text-sm text-carbon/75">La prueba de 7 días gratis es solo para quien nunca ha sido miembro. Hazte miembro y descarga el recetario de hoy junto con todo el contenido.</p>
         <button type="button" id="btnMembresiaNormalRegalo" class="mt-4 inline-flex w-full items-center justify-center rounded-full bg-flama py-3.5 font-ui text-[13px] font-700 uppercase tracking-wider text-carbon hover:brightness-105 transition disabled:opacity-60">Hazte miembro · $100/mes</button>
         <p class="mt-3 text-[12px] text-carbon/50">Pago seguro con Mercado Pago. Cancela cuando quieras.</p>
       </div>
@@ -1065,7 +1065,7 @@ function pintarOfertaRegaloLive(){
   const e = RECETARIO_LIVE.estado;
   ['regaloLiveInvitado', 'regaloLiveActivar', 'regaloLiveNoElegible'].forEach(id => document.getElementById(id).classList.add('hidden'));
   const elegible = !SESION_LIVE.isLoggedIn || (e && e.elegibleRegalo);
-  document.getElementById('tituloRegaloLive').textContent = elegible ? 'Tu recetario + 1 mes de membresía gratis' : 'Descarga el recetario siendo miembro';
+  document.getElementById('tituloRegaloLive').textContent = elegible ? 'Tu recetario + 7 días de membresía gratis' : 'Descarga el recetario siendo miembro';
   document.getElementById('chipRegaloLive').textContent = elegible ? 'Regalo del live' : 'Membresía Endulcora';
   // Resalta el paso en el que va: 1 = crear cuenta, 2 = tarjeta en Mercado Pago.
   const pasoActual = SESION_LIVE.isLoggedIn ? 2 : 1;
@@ -1214,7 +1214,7 @@ function esperarActivacionRegaloLive(){
       clearInterval(RECETARIO_LIVE.sondeo); RECETARIO_LIVE.sondeo = null;
       pintarOfertaRegaloLive();
       mostrarPasoRegaloLive('regaloPasoOferta');
-      errorRegaloLive('Esa cuenta de Mercado Pago ya usó su mes de regalo. No se hizo ningún cargo. Puedes hacerte miembro por $100 al mes.');
+      errorRegaloLive('Esa cuenta de Mercado Pago ya usó su prueba gratis. No se hizo ningún cargo. Puedes hacerte miembro por $100 al mes.');
     }else if(Date.now() > limite){
       clearInterval(RECETARIO_LIVE.sondeo); RECETARIO_LIVE.sondeo = null;
     }
