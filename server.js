@@ -547,6 +547,9 @@ app.get('/app', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'app.html'));
 });
 
+app.get('/membresia/calculadora', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'calculadora-miembros.html'));
+});
 app.get('/membresia', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'membresia.html'));
 });
