@@ -182,6 +182,11 @@ body { background: #FBF4E9; }
         <p class="text-center text-carbon/25">—</p>
         <p class="text-center text-lg text-flama">✓</p>
       </div>
+      <div class="grid grid-cols-[1fr_88px_88px] items-center gap-x-2 px-5 py-3.5 sm:px-6">
+        <p class="text-[13px] text-carbon/75">Calculadora de costos completa (insumos, mermas, recetas, precio y punto de equilibrio)</p>
+        <p class="text-center text-carbon/25">—</p>
+        <p class="text-center text-lg text-flama">✓</p>
+      </div>
     </div>
   </div>
 
@@ -250,6 +255,7 @@ body { background: #FBF4E9; }
       <li class="flex gap-2"><span class="text-flama">▸</span> Revista mensual, para leer en línea</li>
       <li class="flex gap-2"><span class="text-flama">▸</span> Taller online mensual (video privado en nuestro canal de YouTube)</li>
       <li class="flex gap-2"><span class="text-flama">▸</span> Desbloqueas un eBook nuevo cada mes para leerlo, sin costo extra</li>
+      <li class="flex gap-2"><span class="text-flama">▸</span> Calculadora de costos completa: insumos, mermas, recetas, precio con impuestos y punto de equilibrio</li>
       <li id="ofertaCobroTexto" class="flex gap-2"><span class="text-flama">▸</span> Cobro automático mensual — cancela cuando quieras</li>
     </ul>
     <p id="ofertaError" class="mt-4 hidden rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"></p>
@@ -288,7 +294,7 @@ body { background: #FBF4E9; }
     <div class="rounded-3xl bg-white p-6 ring-1 ring-vino/10">
       <p class="font-ui text-[11px] font-700 uppercase tracking-widest text-morado">Membresía activa</p>
       <h3 id="nombreUsuarioMembresia" class="mt-1 font-display text-2xl text-vino"></h3>
-      <p class="mt-2 text-sm text-carbon/65">Tu membresía incluye el recetario y la revista de cada mes, el taller online mensual, la biblioteca de clases grabadas y un eBook nuevo para leer cada mes.</p>
+      <p class="mt-2 text-sm text-carbon/65">Tu membresía incluye el recetario y la revista de cada mes, el taller online mensual, la biblioteca de clases grabadas, un eBook nuevo para leer cada mes y la calculadora de costos completa.</p>
       <div class="mt-5 flex flex-wrap gap-2">
         <a href="https://wa.me/525575933916" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-2.5 font-ui text-[12px] font-700 uppercase tracking-wider text-white">Ayuda por WhatsApp</a>
       </div>
@@ -684,7 +690,7 @@ function pintarRegalo(r){
     document.getElementById('avisoRegaloTexto').innerHTML = esMasterClassSinDomiciliar
       ? `Tienes ${cuando} para decidir si quieres domiciliar tu membresía (termina el ${fecha}). Si no haces nada, no se te cobra nada y tu acceso simplemente se apaga.`
       : r.cancelada
-      ? `Tu acceso termina ${cuando} (el ${fecha}). Reactiva tu membresía domiciliada para no perder tu recetario, el taller y los eBooks.`
+      ? `Tu acceso termina ${cuando} (el ${fecha}). Reactiva tu membresía domiciliada para no perder tu recetario, el taller, tus eBooks y la calculadora de costos.`
       : `Tienes ${cuando} para cancelar antes del cobro automático de $100 (el ${fecha}). Si no haces nada, tu membresía se renueva sola con tu tarjeta guardada.`;
     const urgente = d <= 3;
     aviso.classList.toggle('bg-[#fde8e4]', urgente);

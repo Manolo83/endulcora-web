@@ -866,6 +866,7 @@ async function enviarCorreoLeadMagnetPaso1({ to, siteUrl, unsubscribeUrl }) {
           <li>Taller online mensual (video privado)</li>
           <li>Biblioteca completa de talleres grabados</li>
           <li>Un eBook nuevo para leer cada mes</li>
+          <li>Calculadora de costos completa para tu negocio</li>
         </ul>
         <p style="font-size:14px;line-height:1.6;">Por $100 MXN al mes. Cancela cuando quieras.</p>
         <p style="margin-top:16px;"><a href="${siteUrl}/membresia" style="background:#F5A623;color:#1B0720;padding:10px 22px;border-radius:999px;text-decoration:none;font-weight:700;font-size:13px;">Conocer la membresía</a></p>
@@ -934,7 +935,7 @@ async function enviarCorreoRecordatorioMembresia({ to, nombre, siteUrl }) {
       <div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1B0720;">
         <p style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7A2E7E;">Endulcora</p>
         <h1 style="font-size:20px;color:#4E1454;">¡Hola${nombre ? ` ${escapeHtml(nombre)}` : ''}!</h1>
-        <p style="font-size:14px;line-height:1.6;">Creaste tu cuenta en Endulcora, pero todavía no te has hecho miembro. Con la membresía tienes, cada mes, <strong>2 talleres presenciales al mes a $600 en Nativitas o División (sujeto a disponibilidad)</strong>, recetario, revista, taller online, acceso a toda la biblioteca de talleres grabados y un eBook nuevo cada mes — por $100 MXN al mes, cancela cuando quieras.</p>
+        <p style="font-size:14px;line-height:1.6;">Creaste tu cuenta en Endulcora, pero todavía no te has hecho miembro. Con la membresía tienes, cada mes, <strong>2 talleres presenciales al mes a $600 en Nativitas o División (sujeto a disponibilidad)</strong>, recetario, revista, taller online, acceso a toda la biblioteca de talleres grabados un eBook nuevo cada mes y la calculadora de costos completa — por $100 MXN al mes, cancela cuando quieras.</p>
         <p style="margin-top:16px;"><a href="${siteUrl}/membresia" style="background:#F5A623;color:#1B0720;padding:10px 22px;border-radius:999px;text-decoration:none;font-weight:700;font-size:13px;">Hacerme miembro</a></p>
         <p style="margin-top:24px;font-size:12px;color:#9C9C9C;">Recibiste este correo porque tienes una cuenta en endulcora.com.</p>
       </div>
@@ -1530,7 +1531,7 @@ async function enviarCorreoMembresiaSuspendida({ to, nombre, siteUrl, precio, nu
       <div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1B0720;">
         <p style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7A2E7E;">Endulcora</p>
         <h1 style="font-size:20px;color:#4E1454;">Hola${nombre ? ` ${escapeHtml(nombre)}` : ''}:</h1>
-        <p style="font-size:14px;line-height:1.6;">No pudimos cobrar tu membresía de este mes, así que <strong>tu acceso quedó suspendido</strong>: recetario del mes, taller online, biblioteca de talleres grabados, lectura de eBooks y el precio especial de talleres para miembros.</p>
+        <p style="font-size:14px;line-height:1.6;">No pudimos cobrar tu membresía de este mes, así que <strong>tu acceso quedó suspendido</strong>: recetario del mes, taller online, biblioteca de talleres grabados, tus eBooks del mes, la calculadora de costos y el precio especial de talleres para miembros.</p>
         <p style="font-size:14px;line-height:1.6;">Puedes volver cuando quieras. Al reactivarla, tu membresía queda en <strong>$${precio} MXN al mes</strong>.</p>
         <p style="margin-top:16px;"><a href="${siteUrl}/membresia" style="background:#F5A623;color:#1B0720;padding:10px 22px;border-radius:999px;text-decoration:none;font-weight:700;font-size:13px;">Reactivar mi membresía</a></p>
         ${wa ? `<p style="font-size:13px;line-height:1.6;margin-top:18px;">¿Crees que es un error? Escríbenos por <a href="${wa}" style="color:#4E1454;font-weight:700;">WhatsApp</a>.</p>` : ''}

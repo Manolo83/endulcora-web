@@ -47,7 +47,7 @@ function resolverVenta(v, post) {
     if (!p) return null;
     return {
       tipo: 'ebook', etiqueta: 'EBOOK · MÁS DE 50 RECETAS', titulo: `Ebook ${p.titulo}`,
-      texto: 'La receta completa, el costeo y la calculadora para venderla, junto con más de 50 recetas.',
+      texto: 'La receta completa y el modelo de negocio para venderla, junto con más de 50 recetas.',
       boton: `Ver el ebook · $${Number(p.precio) || 150}`, link: `/ebooks/${p.slug}`, imagen: p.imagen || '',
     };
   }
@@ -62,7 +62,7 @@ function resolverVenta(v, post) {
   if (v.tipo === 'membresia') {
     return {
       tipo: 'membresia', etiqueta: 'MEMBRESÍA ENDULCORA', titulo: 'Todo Endulcora por $100 al mes',
-      texto: 'Recetario y revista del mes, taller en línea, grabaciones, todos los ebooks para leer y 2 talleres presenciales al mes a $600.',
+      texto: 'Recetario y revista del mes, taller en línea, grabaciones, 1 ebook nuevo al mes, la calculadora de costos completa y 2 talleres presenciales al mes a $600.',
       boton: 'Hazte miembro', link: '/membresia',
     };
   }
